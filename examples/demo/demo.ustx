@@ -1,0 +1,1830 @@
+name: Demo
+comment: Original demo song for svs-video (melody and lyrics written for this example).
+output_dir: Vocal
+cache_dir: UCache
+ustx_version: "0.9"
+resolution: 480
+bpm: 132
+beat_per_bar: 4
+beat_unit: 4
+expressions: {}
+exp_selectors: []
+exp_primaries: []
+exp_secondaries: []
+time_signatures:
+  - bar_position: 0
+    beat_per_bar: 4
+    beat_unit: 4
+tempos:
+  - position: 0
+    bpm: 132
+tracks:
+  - singer: ""
+    phonemizer: ""
+    renderer_settings: {}
+    track_name: Lead
+    track_color: Blue
+    mute: false
+    solo: false
+    volume: 0
+    pan: 0
+  - singer: ""
+    phonemizer: ""
+    renderer_settings: {}
+    track_name: Harmony
+    track_color: Pink
+    mute: false
+    solo: false
+    volume: 0
+    pan: 0
+voice_parts:
+  - name: Lead
+    comment: ""
+    track_no: 0
+    position: 0
+    duration: 21600
+    notes:
+      - position: 960
+        duration: 240
+        tone: 64
+        lyric: よ
+        pitch:
+          data:
+            - x: -25
+              y: 0
+              shape: io
+            - x: 25
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 1200
+        duration: 240
+        tone: 67
+        lyric: ぞ
+        pitch:
+          data:
+            - x: -40
+              y: -30
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 1440
+        duration: 240
+        tone: 69
+        lyric: ら
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 1680
+        duration: 240
+        tone: 67
+        lyric: に
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 1920
+        duration: 480
+        tone: 72
+        lyric: ひ
+        pitch:
+          data:
+            - x: -40
+              y: -50
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2400
+        duration: 240
+        tone: 71
+        lyric: か
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2640
+        duration: 240
+        tone: 69
+        lyric: る
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2880
+        duration: 240
+        tone: 67
+        lyric: ち
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3120
+        duration: 240
+        tone: 69
+        lyric: い
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3360
+        duration: 240
+        tone: 71
+        lyric: さ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3600
+        duration: 240
+        tone: 72
+        lyric: な
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3840
+        duration: 240
+        tone: 74
+        lyric: ほ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 4080
+        duration: 1200
+        tone: 72
+        lyric: し
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 65
+          period: 175
+          depth: 28
+          in: 30
+          out: 25
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 6000
+        duration: 240
+        tone: 69
+        lyric: き
+        pitch:
+          data:
+            - x: -25
+              y: 0
+              shape: io
+            - x: 25
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 6240
+        duration: 240
+        tone: 71
+        lyric: み
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 6480
+        duration: 240
+        tone: 72
+        lyric: の
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 6720
+        duration: 480
+        tone: 74
+        lyric: こ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 7200
+        duration: 240
+        tone: 76
+        lyric: え
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 7440
+        duration: 240
+        tone: 74
+        lyric: を
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 7680
+        duration: 240
+        tone: 72
+        lyric: と
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 7920
+        duration: 240
+        tone: 71
+        lyric: ど
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 8160
+        duration: 240
+        tone: 69
+        lyric: け
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 8400
+        duration: 240
+        tone: 67
+        lyric: て
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 8640
+        duration: 480
+        tone: 69
+        lyric: ゆ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 9120
+        duration: 1200
+        tone: 67
+        lyric: く
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 65
+          period: 175
+          depth: 28
+          in: 30
+          out: 25
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 11040
+        duration: 240
+        tone: 72
+        lyric: う
+        pitch:
+          data:
+            - x: -25
+              y: 0
+              shape: io
+            - x: 25
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 11280
+        duration: 240
+        tone: 74
+        lyric: た
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 11520
+        duration: 480
+        tone: 76
+        lyric: え
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12000
+        duration: 480
+        tone: 79
+        lyric: い
+        pitch:
+          data:
+            - x: -40
+              y: -30
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12480
+        duration: 240
+        tone: 76
+        lyric: ま
+        pitch:
+          data:
+            - x: -40
+              y: 30
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12720
+        duration: 240
+        tone: 74
+        lyric: こ
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12960
+        duration: 240
+        tone: 72
+        lyric: の
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13200
+        duration: 240
+        tone: 74
+        lyric: め
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13440
+        duration: 240
+        tone: 76
+        lyric: ろ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13680
+        duration: 240
+        tone: 77
+        lyric: でぃ
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13920
+        duration: 1200
+        tone: 76
+        lyric: "-"
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 65
+          period: 175
+          depth: 28
+          in: 30
+          out: 25
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 15840
+        duration: 240
+        tone: 74
+        lyric: あ
+        pitch:
+          data:
+            - x: -25
+              y: 0
+              shape: io
+            - x: 25
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16080
+        duration: 240
+        tone: 72
+        lyric: し
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16320
+        duration: 240
+        tone: 71
+        lyric: た
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16560
+        duration: 240
+        tone: 72
+        lyric: へ
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16800
+        duration: 480
+        tone: 74
+        lyric: つ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 17280
+        duration: 240
+        tone: 76
+        lyric: づ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 17520
+        duration: 240
+        tone: 74
+        lyric: く
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 17760
+        duration: 240
+        tone: 72
+        lyric: み
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18000
+        duration: 240
+        tone: 71
+        lyric: ち
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18240
+        duration: 240
+        tone: 69
+        lyric: し
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18480
+        duration: 240
+        tone: 71
+        lyric: る
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18720
+        duration: 1920
+        tone: 72
+        lyric: べ
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 65
+          period: 175
+          depth: 28
+          in: 30
+          out: 25
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+    curves: []
+  - name: Harmony
+    comment: ""
+    track_no: 1
+    position: 0
+    duration: 21600
+    notes:
+      - position: 11040
+        duration: 240
+        tone: 69
+        lyric: う
+        pitch:
+          data:
+            - x: -25
+              y: 0
+              shape: io
+            - x: 25
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 11280
+        duration: 240
+        tone: 71
+        lyric: た
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 11520
+        duration: 480
+        tone: 72
+        lyric: え
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12000
+        duration: 480
+        tone: 76
+        lyric: い
+        pitch:
+          data:
+            - x: -40
+              y: -40
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12480
+        duration: 240
+        tone: 72
+        lyric: ま
+        pitch:
+          data:
+            - x: -40
+              y: 40
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12720
+        duration: 240
+        tone: 71
+        lyric: こ
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 12960
+        duration: 240
+        tone: 69
+        lyric: の
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13200
+        duration: 240
+        tone: 71
+        lyric: め
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13440
+        duration: 240
+        tone: 72
+        lyric: ろ
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13680
+        duration: 240
+        tone: 74
+        lyric: でぃ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 13920
+        duration: 1200
+        tone: 72
+        lyric: "-"
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 65
+          period: 175
+          depth: 28
+          in: 30
+          out: 25
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 15840
+        duration: 240
+        tone: 71
+        lyric: あ
+        pitch:
+          data:
+            - x: -25
+              y: 0
+              shape: io
+            - x: 25
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16080
+        duration: 240
+        tone: 69
+        lyric: し
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16320
+        duration: 240
+        tone: 67
+        lyric: た
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16560
+        duration: 240
+        tone: 69
+        lyric: へ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 16800
+        duration: 480
+        tone: 71
+        lyric: つ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 17280
+        duration: 240
+        tone: 72
+        lyric: づ
+        pitch:
+          data:
+            - x: -40
+              y: -10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 17520
+        duration: 240
+        tone: 71
+        lyric: く
+        pitch:
+          data:
+            - x: -40
+              y: 10
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 17760
+        duration: 240
+        tone: 69
+        lyric: み
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18000
+        duration: 240
+        tone: 67
+        lyric: ち
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18240
+        duration: 240
+        tone: 65
+        lyric: し
+        pitch:
+          data:
+            - x: -40
+              y: 20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18480
+        duration: 240
+        tone: 67
+        lyric: る
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          in: 10
+          out: 10
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 18720
+        duration: 1920
+        tone: 69
+        lyric: べ
+        pitch:
+          data:
+            - x: -40
+              y: -20
+              shape: io
+            - x: 40
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 65
+          period: 175
+          depth: 28
+          in: 30
+          out: 25
+          shift: 0
+          drift: 0
+          vol_link: 0
+        note_expressions: []
+        phoneme_expressions: []
+        phoneme_overrides: []
+    curves: []
+wave_parts: []

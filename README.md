@@ -1,4 +1,16 @@
-# svs-video
+<p align="center">
+  <img src="assets/logo.svg" width="112" alt="svs-video logo" />
+</p>
+
+<h1 align="center">svs-video</h1>
+
+<p align="center">OpenUtau 專案 → 鋼琴捲簾 + 唱法曲線 + 卡拉 OK 歌詞影片</p>
+
+<p align="center">
+  <img src="assets/demo.gif" width="720" alt="svs-video 輸出畫面：滿版鋼琴捲簾、F0 唱法曲線、和聲音符與卡拉 OK 歌詞" />
+  <br />
+  <sub>示範曲是為這個專案寫的原創旋律與歌詞，專案檔在 <a href="examples/demo/demo.ustx"><code>examples/demo/demo.ustx</code></a>，可以直接拿來試。</sub>
+</p>
 
 把 OpenUtau 專案（`.ustx`）和匯出的音訊，自動做成 **鋼琴捲簾 + 唱法曲線 + 卡拉 OK 歌詞** 的影片。可輸出橫式 16:9、直式 9:16，或兩種一起做。
 
@@ -218,6 +230,12 @@ npm run ui
 - 輸出的影片在 `svs-video/out/`；預覽片段在 `out/ui-preview/`。
 
 ## 做出第一支影片
+
+> 想先看看效果？用附的示範曲（沒有聲音，唱法曲線用 ustx 的音高線）：
+>
+> ```bash
+> node bin/svs-video.mjs examples/demo/demo.ustx --aspect landscape --render
+> ```
 
 ```bash
 cd ~/svs-video
@@ -559,6 +577,8 @@ svs-video/
 │   ├── align.mjs       伴奏自動對齊（旋律比對 + 節拍／重拍鎖定）
 │   ├── build.mjs       產生 HyperFrames 專案（背景／捲簾／歌詞／介面／開場）
 │   └── themes.mjs      配色主題
+├── examples/demo/      原創示範曲（demo.ustx），沒有人聲 WAV 也能輸出
+├── assets/             README 用的 logo 與示範 GIF
 ├── install.sh          一鍵安裝（可重複執行；--check 只檢查）
 ├── install.command     在 Finder 雙擊執行 install.sh
 ├── 啟動介面.command    在 Finder 雙擊打開網頁介面
