@@ -1,0 +1,10 @@
+# dependencies and local tools
+node_modules/
+.tools/
+
+# rendered videos, previews and UI scratch files
+out/
+
+# OS / editor
+.DS_Store
+*.log

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>svs-video</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23141a33'/><rect x='6' y='9' width='9' height='4' rx='2' fill='%238FD3FF'/><rect x='15' y='15' width='11' height='4' rx='2' fill='%23ff9ed6'/><rect x='9' y='21' width='8' height='4' rx='2' fill='%238FD3FF'/></svg>" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1>svs-video</h1>
+        <p>OpenUtau 專案 → 鋼琴捲簾歌詞影片</p>
+      </div>
+    </div>
+    <div id="projectChip" class="chip hidden"></div>
+  </header>
+
+  <main class="layout">
+    <section class="col">
+      <!-- 1. project -->
+      <article class="card" id="cardProject">
+        <h2><span class="num">1</span>專案</h2>
+        <div class="row">
+          <input id="projectSearch" type="search" placeholder="搜尋 .ustx（下載、桌面、文件、音樂資料夾）" autocomplete="off" />
+          <button id="pickProject" class="btn">選擇檔案…</button>
+        </div>
+        <ul id="projectList" class="list" aria-label="找到的專案"></ul>
+        <div id="projectInfo" class="info hidden"></div>
+      </article>
+
+      <!-- 2. audio -->
+      <article class="card needs-project" id="cardAudio">
+        <h2><span class="num">2</span>聲音</h2>
+        <div class="field">
+          <label>人聲</label>
+          <div id="vocalList"></div>
+        </div>
+        <div class="field">
+          <label>伴奏 <span class="hint">加入後會自動對齊到專案的節拍</span></label>
+          <div id="backingList"></div>
+          <div class="row">
+            <select id="backingSelect"><option value="">從資料夾加入伴奏…</option></select>
+            <button id="pickBacking" class="btn">選擇檔案…</button>
+          </div>
+        </div>
+        <div class="field" id="extrasField">
+          <label>和聲專案 <span class="hint">同資料夾的其他 .ustx，一起顯示並混音</span></label>
+          <div id="extrasList" class="checks"></div>
+        </div>
+        <div class="field" id="mixerField">
+          <label>音量 <span class="hint">以原本音量為 100%；和音預設 65%（比主唱少 35%）</span></label>
+          <div id="mixer" class="mixer"></div>
+        </div>
+        <div class="field">
+          <label for="reverb">人聲殘響（Hall） <output id="reverbOut"></output></label>
+          <input id="reverb" type="range" min="0" max="100" step="1" />
+          <div class="row listen">
+            <button id="listenBtn" class="btn">▶ 試聽</button>
+            <span id="listenNote" class="muted small">只混音不出畫面，重複播放預覽段落，邊聽邊拉桿就會即時換成新比例</span>
+          </div>
+          <audio id="listenAudio" preload="auto"></audio>
+        </div>
+      </article>
+
+      <!-- 3. look -->
+      <article class="card needs-project" id="cardLook">
+        <h2><span class="num">3</span>畫面</h2>
+        <div class="field">
+          <label>比例</label>
+          <div class="seg" id="aspectSeg" role="radiogroup">
+            <button data-v="both">兩種都要</button>
+            <button data-v="landscape">橫式 16:9</button>
+            <button data-v="portrait">直式 9:16</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>配色</label>
+          <div class="swatches" id="themeList" role="radiogroup"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="title">歌名</label><input id="title" type="text" /></div>
+          <div class="field"><label for="subtitle">副標</label><input id="subtitle" type="text" /></div>
+        </div>
+        <div class="field"><label for="credit">作者／原曲資訊</label><input id="credit" type="text" placeholder="例如 kemu" /></div>
+        <div class="field">
+          <label for="zoom">捲簾縮放 <output id="zoomOut"></output></label>
+          <input id="zoom" type="range" min="0.6" max="1.6" step="0.05" />
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="f0">唱法曲線</label>
+            <select id="f0">
+              <option value="auto">自動</option>
+              <option value="audio">分析人聲 WAV</option>
+              <option value="ustx">用 ustx 音高線</option>
+              <option value="off">不顯示</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lyricsTrack">歌詞軌</label>
+            <select id="lyricsTrack"></select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>背景圖</label><div class="filepick" id="bgPick"></div></div>
+          <div class="field"><label>封面小圖</label><div class="filepick" id="coverPick"></div></div>
+        </div>
+      </article>
+
+      <!-- 4. lyrics -->
+      <article class="card needs-project" id="cardLyrics">
+        <h2><span class="num">4</span>歌詞</h2>
+        <p class="muted" id="lyricsStatus"></p>
+        <div class="row">
+          <button id="editLyrics" class="btn">編輯歌詞與分行</button>
+          <button id="resetLyrics" class="btn ghost hidden">改回自動分行</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="col">
+      <!-- preview -->
+      <article class="card needs-project" id="cardPreview">
+        <h2><span class="num">5</span>預覽與輸出</h2>
+        <div class="stage" id="stage">
+          <video id="player" controls playsinline></video>
+          <div class="stage-empty" id="stageEmpty">先輸出一小段預覽，確認畫面、對齊和殘響</div>
+        </div>
+        <div class="preview-controls">
+          <div class="field grow">
+            <label for="previewStart">預覽起點 <output id="previewStartOut"></output></label>
+            <input id="previewStart" type="range" min="0" max="100" step="1" />
+          </div>
+          <div class="field">
+            <label for="previewLength">長度</label>
+            <select id="previewLength">
+              <option value="8">8 秒</option>
+              <option value="15">15 秒</option>
+              <option value="25">25 秒</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>比例</label>
+            <div class="seg small" id="previewAspectSeg">
+              <button data-v="landscape">橫</button>
+              <button data-v="portrait">直</button>
+            </div>
+          </div>
+        </div>
+        <button id="previewBtn" class="btn primary wide">預覽這一段（草稿畫質）</button>
+        <div class="divider"></div>
+        <div class="grid2">
+          <div class="field">
+            <label for="quality">畫質</label>
+            <select id="quality">
+              <option value="draft">草稿（快）</option>
+              <option value="standard">標準</option>
+              <option value="high">高畫質（慢）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>範圍</label>
+            <div class="row tight">
+              <input id="rangeStart" type="text" inputmode="decimal" placeholder="開始 0:00" />
+              <input id="rangeEnd" type="text" inputmode="decimal" placeholder="結束（整首）" />
+            </div>
+          </div>
+        </div>
+        <button id="renderBtn" class="btn accent wide">輸出影片</button>
+        <p class="muted small" id="renderNote"></p>
+      </article>
+
+      <!-- jobs -->
+      <article class="card" id="cardJobs">
+        <div class="card-head">
+          <h2>工作</h2>
+          <button id="clearJobs" class="btn ghost small">清除已完成</button>
+        </div>
+        <ul id="jobList" class="jobs"></ul>
+        <p class="muted small" id="jobsEmpty">還沒有工作。輸出會依序執行，關掉這個網頁也會繼續。</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- lyrics editor -->
+  <div class="modal hidden" id="lyricsModal" role="dialog" aria-modal="true" aria-labelledby="lyricsTitle">
+    <div class="modal-box">
+      <div class="card-head">
+        <h2 id="lyricsTitle">編輯歌詞</h2>
+        <button class="btn ghost small" id="closeLyrics">關閉</button>
+      </div>
+      <p class="muted small">每行是畫面上的一句。每個字（或空格分開的詞）對應一個音符；一個字唱好幾個音符時寫 <code>字*音符數</code>，例如 <code>僕*2</code>、<code>{愛言葉}*4</code>。右邊灰字是這一行實際對到的音符。</p>
+      <div class="editor">
+        <textarea id="lyricsText" spellcheck="false"></textarea>
+        <div class="check" id="lyricsCheck"></div>
+      </div>
+      <div class="row end">
+        <span id="lyricsSummary" class="muted"></span>
+        <button class="btn" id="lyricsAutoBtn">重新自動分行</button>
+        <button class="btn primary" id="saveLyrics">套用</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
