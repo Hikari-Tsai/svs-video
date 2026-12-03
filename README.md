@@ -566,3 +566,7 @@ svs-video/
 ├── out/                輸出（每首歌一個資料夾）
 └── package.json
 ```
+
+## 授權
+
+[MIT](LICENSE)。使用的殘響效果器 [@audio/reverb-fdn](https://github.com/audiojs/reverb) 也是 MIT 授權。

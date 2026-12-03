@@ -2,6 +2,7 @@
   "name": "svs-video",
   "version": "0.1.0",
   "description": "Turn an OpenUtau .ustx project + audio into a lyric / piano-roll video (16:9 or 9:16) via HyperFrames",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "svs-video": "bin/svs-video.mjs",
