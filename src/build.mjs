@@ -15,6 +15,7 @@ export const LAYOUTS = {
     hud: { x: 120, y: 70, title: 40, sub: 28, align: "left", cover: 96 },
     prog: { x: 120, y: 1004, w: 1680 },
     intro: { title: 104, sub: 30 },
+    chara: { x: 0.84, y: 0.6, w: 0.24 }, // default 立繪 box: centre x/y and width, as fractions of the frame
   },
   portrait: {
     W: 1080,
@@ -28,6 +29,7 @@ export const LAYOUTS = {
     hud: { x: 540, y: 236, title: 58, sub: 30, align: "center", cover: 132 },
     prog: { x: 108, y: 1590, w: 864 },
     intro: { title: 88, sub: 28 },
+    chara: { x: 0.74, y: 0.68, w: 0.5 },
   },
 };
 
@@ -284,6 +286,17 @@ function cameraPath(main, { D, H, contentH, visRows, centerY, mid, behind = 1, a
   return keys;
 }
 
+/** Group notes into sung phrases: [start, end] spans with no gap longer than `gap` seconds. */
+function phrasesOf(notes, gap = 1.5) {
+  const out = [];
+  for (const n of notes.slice().sort((a, b) => a.t0 - b.t0)) {
+    const last = out[out.length - 1];
+    if (last && n.t0 - last[1] <= gap) last[1] = Math.max(last[1], n.t1);
+    else out.push([n.t0, n.t1]);
+  }
+  return out.map(([a, b]) => [r3(a), r3(b)]);
+}
+
 function rollScene(ctx) {
   const { L, theme, D, rollNotes, bars, mainTrackKey } = ctx;
   const zoom = ctx.zoom > 0 ? ctx.zoom : 1;
@@ -322,6 +335,12 @@ function rollScene(ctx) {
   const nh = rowH * 0.82;
   const DOT = Math.round(Math.min(26, Math.max(16, nh * 0.45)));
   const DH = DOT / 2;
+  const DOTH = Math.round(DOT * 0.72);
+  const DHH = DOTH / 2;
+  // Harmony tracks that get their own (faint) pitch line and cursor.
+  const harm = (ctx.f0h || [])
+    .map((h) => ({ ...h, col: harmonyColor(theme.tracks[0], h.color), notes: rollNotes.filter((n) => n.key === h.key) }))
+    .filter((h) => h.notes.length);
   const yOf = (tone) => (hi - tone) * rowH + (rowH - nh) / 2;
   const labelInside = nh >= 15;
   const labelPx = Math.round(Math.min(24, Math.max(11, nh * 0.55)));
@@ -368,6 +387,9 @@ function rollScene(ctx) {
     .f0 path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .f0g { stroke: ${theme.tracks[0]}; stroke-width: ${r2(Math.max(5, nh * 0.32))}; opacity: 0.28; }
     .f0c { stroke: ${theme.ink}; stroke-width: ${r2(Math.max(2, nh * 0.09))}; opacity: 0.92; }
+    /* Harmony pitch lines: thinner and faint, in the harmony note colour. */
+    .f0hg { stroke-width: ${r2(Math.max(4, nh * 0.22))}; opacity: 0.12; }
+    .f0hc { stroke-width: ${r2(Math.max(1.5, nh * 0.06))}; opacity: 0.55; }
     .n { position: absolute; height: ${r2(nh)}px; border-radius: ${r2(radius)}px; }
     .n i { position: absolute; inset: 0; border-radius: inherit; opacity: 0.5; }
     .n b { position: absolute; inset: -2px; border-radius: inherit; opacity: 0; }
@@ -382,12 +404,14 @@ function rollScene(ctx) {
     #roll-head-glow { position: absolute; left: ${ph - 14}px; top: 0; width: 28px; height: ${L.H}px; opacity: 0.25;
       background: radial-gradient(50% 50% at 50% 50%, ${theme.tracks[0]}88, transparent 70%); }
     #roll-dot { position: absolute; left: ${ph - DH}px; top: 0; width: ${DOT}px; height: ${DOT}px; border-radius: 50%;
-      background: ${theme.ink}; box-shadow: 0 0 14px 4px ${theme.tracks[0]}, 0 0 40px 10px ${theme.tracks[0]}88; }`;
+      background: ${theme.ink}; box-shadow: 0 0 14px 4px ${theme.tracks[0]}, 0 0 40px 10px ${theme.tracks[0]}88; }
+    .roll-doth { position: absolute; left: ${r2(ph - DHH)}px; top: 0; width: ${DOTH}px; height: ${DOTH}px; border-radius: 50%; opacity: 0; }
+${harm.map((h, i) => `    #roll-dot-h${i} { background: ${h.col}; box-shadow: 0 0 10px 2px ${h.col}99; }`).join("\n")}`;
 
   // Sung pitch line (F0), drawn per chunk as an SVG polyline in chunk-local coordinates.
   const f0 = ctx.f0;
   const yC = (tone) => (hi - tone) * rowH + rowH / 2;
-  const f0Svg = (c0, c1) => {
+  const f0Path = (f0, c0, c1) => {
     if (!f0) return "";
     const k0 = Math.max(0, Math.floor(c0 / f0.step));
     const k1 = Math.min(f0.tones.length - 1, Math.ceil(c1 / f0.step) + 1);
@@ -405,9 +429,20 @@ function rollScene(ctx) {
       cur += (cur ? "L" : "M") + x + " " + y;
     }
     if (cur) segs.push(cur);
-    if (!segs.length) return "";
-    const d = segs.join("");
-    return `<svg class="f0" width="${CH * pps + 40}" height="${r2(contentH)}" viewBox="0 0 ${CH * pps + 40} ${r2(contentH)}"><path class="f0g" d="${d}"/><path class="f0c" d="${d}"/></svg>`;
+    return segs.join("");
+  };
+  const f0Svg = (c0, c1) => {
+    // Harmony lines first, so the lead line is drawn on top.
+    const paths = harm
+      .map((h) => {
+        const d = f0Path(h.f0, c0, c1);
+        return d ? `<path class="f0hg" stroke="${h.col}" d="${d}"/><path class="f0hc" stroke="${h.col}" d="${d}"/>` : "";
+      })
+      .join("");
+    const d = f0Path(f0, c0, c1);
+    const all = paths + (d ? `<path class="f0g" d="${d}"/><path class="f0c" d="${d}"/>` : "");
+    if (!all) return "";
+    return `<svg class="f0" width="${CH * pps + 40}" height="${r2(contentH)}" viewBox="0 0 ${CH * pps + 40} ${r2(contentH)}">${all}</svg>`;
   };
   const noteHtml = (n, c0) => {
     const x = r2((n.t0 - c0) * pps);
@@ -432,7 +467,7 @@ function rollScene(ctx) {
     })
     .join("\n");
   // F0 chunks: a chunk only needs to exist once its start has reached the playhead.
-  const f0Html = f0
+  const f0Html = f0 || harm.some((h) => h.f0)
     ? chunks
         .map((c, i) => {
           const svg = f0Svg(c.c0, c.c1);
@@ -454,6 +489,7 @@ ${chunkHtml}
         <div id="roll-f0win"><div id="roll-f0strip">
 ${f0Html}
         </div></div>
+${harm.map((h, i) => `        <div class="roll-doth" id="roll-dot-h${i}"></div>`).join("\n")}
         <div id="roll-dot"></div>
       </div>
       <div id="roll-past"></div>
@@ -463,37 +499,70 @@ ${f0Html}
 
   // Cursor path follows the lyric track's pitch.
   const main = rollNotes.filter((n) => n.key === mainTrackKey);
-  const dotPath = main.map((n) => [r3(n.t0), r2(yOf(n.tone) + nh / 2 - DH), r3(n.t1)]);
-  // With an F0 line, the cursor follows it (falling back to the note pitch where unvoiced).
-  let cursorTrack = null;
-  if (f0) {
-    const STEP = 0.02;
-    const vals = [];
-    let last = main.length ? main[0].tone : midTone;
+  // Cursor heights, sampled every CSTEP: the sung pitch (F0) where there is one, else the note's pitch.
+  // In the gaps between notes the cursor glides in a straight line to the next note's pitch, arriving as
+  // the note starts (over at most GLIDE seconds, holding before that), instead of jumping when it begins.
+  const CSTEP = 0.02;
+  const GLIDE = 2;
+  const cursorYs = (curve, notes, half) => {
+    const sorted = notes.slice().sort((a, b) => a.t0 - b.t0);
+    const n = Math.floor(D / CSTEP) + 2;
+    const v = new Array(n).fill(NaN);
     let ni = 0;
-    for (let t = 0; t <= D + 1e-6; t += STEP) {
-      const k = Math.round(t / f0.step);
-      let v = f0.tones[k];
-      if (!Number.isFinite(v)) {
-        while (ni < main.length && main[ni].t1 <= t) ni++;
-        if (ni < main.length && main[ni].t0 <= t) v = main[ni].tone;
-        else v = last;
+    for (let k = 0; k < n; k++) {
+      const t = k * CSTEP;
+      let x = curve ? curve.tones[Math.round(t / curve.step)] : NaN;
+      if (!Number.isFinite(x)) {
+        while (ni < sorted.length && sorted[ni].t1 <= t) ni++;
+        if (ni < sorted.length && sorted[ni].t0 <= t) x = sorted[ni].tone;
       }
-      last = v;
-      vals.push(Math.round((yC(v) - DH) * 10) / 10);
+      if (Number.isFinite(x)) v[k] = x;
     }
-    cursorTrack = { step: STEP, ys: vals };
-  }
-  const cursorScript = cursorTrack
-    ? `const CUR = ${JSON.stringify(cursorTrack.ys)}, CSTEP = ${cursorTrack.step};
-      const dotEl = document.getElementById("roll-dot");
+    const first = v.findIndex(Number.isFinite);
+    if (first < 0) return null;
+    for (let k = 0; k < first; k++) v[k] = v[first];
+    for (let k = first; k < n; ) {
+      if (Number.isFinite(v[k])) {
+        k++;
+        continue;
+      }
+      let j = k;
+      while (j < n && !Number.isFinite(v[j])) j++;
+      const a = v[k - 1];
+      if (j >= n) {
+        for (let q = k; q < n; q++) v[q] = a;
+        break;
+      }
+      const b = v[j];
+      const g0 = Math.max(k - 1, j - Math.round(GLIDE / CSTEP)); // glide from frame g0 (value a) to frame j (value b)
+      for (let q = k; q < j; q++) v[q] = q <= g0 ? a : a + ((b - a) * (q - g0)) / (j - g0);
+      k = j;
+    }
+    return v.map((x) => Math.round((yC(x) - half) * 10) / 10);
+  };
+  const cursors = [{ id: "roll-dot", ys: cursorYs(f0, main, DH) }];
+  harm.forEach((h, i) => cursors.push({ id: `roll-dot-h${i}`, ys: cursorYs(h.f0, h.notes, DHH), phrases: phrasesOf(h.notes) }));
+  const live = cursors.filter((c) => c.ys);
+  const cursorScript = live.length
+    ? `const CURS = ${JSON.stringify(live.map((c) => ({ id: c.id, ys: c.ys })))}, CSTEP = ${CSTEP};
+      const dotEls = CURS.map((c) => document.getElementById(c.id));
       const cst = { t: 0 };
       const moveDot = () => {
-        const f = cst.t / CSTEP, i = Math.min(CUR.length - 2, Math.max(0, Math.floor(f))), u = Math.min(1, Math.max(0, f - i));
-        gsap.set(dotEl, { y: CUR[i] + (CUR[i + 1] - CUR[i]) * u });
+        const f = cst.t / CSTEP;
+        CURS.forEach((c, n) => {
+          const i = Math.min(c.ys.length - 2, Math.max(0, Math.floor(f))), u = Math.min(1, Math.max(0, f - i));
+          gsap.set(dotEls[n], { y: c.ys[i] + (c.ys[i + 1] - c.ys[i]) * u });
+        });
       };
       tl.fromTo(cst, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: moveDot }, 0);
-      moveDot();`
+      moveDot();
+      // Harmony cursors only show while their part is singing.
+      const PHR = ${JSON.stringify(Object.fromEntries(live.filter((c) => c.phrases).map((c) => [c.id, c.phrases])))};
+      for (const [id, list] of Object.entries(PHR))
+        for (const [p0, p1] of list) {
+          tl.fromTo("#" + id, { opacity: 0 }, { opacity: 0.8, duration: 0.3, ease: "none", immediateRender: false }, Math.max(0, p0 - 0.35));
+          tl.fromTo("#" + id, { opacity: 0.8 }, { opacity: 0, duration: 0.4, ease: "none", immediateRender: false }, p1 + 0.1);
+        }`
     : "";
   const camPath = cameraPath(main, { D, H, contentH: contentH0, visRows, centerY: (tone) => yOf(tone) + nh / 2 - padTop * rowH, mid: midTone,
     behind: Math.max(0.3, (ph - 0.07 * L.W) / pps), ahead: Math.max(1, (0.9 * L.W - ph) / pps) }).map(([t, y]) => [t, r2(y + camOff)]);
@@ -519,14 +588,7 @@ ${f0Html}
         tl.to(i, { keyframes: [{ opacity: 1, duration: 0.05 }, { opacity: 1, duration: d + 0.4 }, { opacity: 0.32, duration: 0.6 }], ease: "none" }, t0);
       });
       ${cursorScript}
-      // Cursor dot glides to each sung pitch.
-      const path = ${cursorTrack ? "[]" : JSON.stringify(dotPath)};
-      let prevY = path.length ? path[0][1] : ${r2(yOf(midTone))};
-      if (path.length) tl.set("#roll-dot", { y: prevY }, 0);
-      path.forEach(([t0, y, t1]) => {
-        tl.fromTo("#roll-dot", { y: prevY }, { y, duration: Math.min(0.09, Math.max(0.03, t1 - t0)), ease: "power2.out", immediateRender: false }, t0);
-        prevY = y;
-      });
+      ${live.length ? "" : `tl.set("#roll-dot", { y: ${r2(yC(midTone) - DH)} }, 0);`}
       // Playhead breathes on the beat.
       const beats = ${JSON.stringify(beats)};
       beats.forEach(([t, down], k) => {
@@ -701,9 +763,26 @@ function introScene(ctx) {
   return scene("intro", L, fontCss(ctx.lang) + style, body, script);
 }
 
+/* ---------------- character art (立繪) ---------------- */
+// One still image placed by its centre and width (fractions of the frame); height follows the image's aspect.
+function charaScene(ctx) {
+  const { L, chara } = ctx;
+  const w = chara.box.w * L.W;
+  const h = (w * chara.ih) / chara.iw;
+  const left = chara.box.x * L.W - w / 2;
+  const top = chara.box.y * L.H - h / 2;
+  const front = chara.layer === "front";
+  const style = `
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #chara-img { position: absolute; left: ${r2(left)}px; top: ${r2(top)}px; width: ${r2(w)}px; height: ${r2(h)}px; max-width: none;
+      ${front ? `filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));` : ""} }`;
+  const body = `    <img id="chara-img" src="assets/chara.png" alt="" data-layout-ignore data-layout-allow-overflow />`;
+  return scene("chara", L, style, body, `      tl.set("#chara-img", { opacity: 1 }, 0);`);
+}
+
 /* ---------------- root ---------------- */
 function indexHtml(ctx) {
-  const { L, D, hasAudio, meta, introDur, theme } = ctx;
+  const { L, D, hasAudio, meta, introDur, theme, chara } = ctx;
   const host = (id, z, dur = D, start = 0) =>
     `      <div id="${id}" data-composition-id="${id}" data-composition-src="compositions/${id}.html" data-start="${start}" data-duration="${r3(dur)}" data-track-index="${z}" data-track-kind="graphics" data-width="${L.W}" data-height="${L.H}" style="z-index:${z}"></div>`;
   return `<!doctype html>
@@ -721,11 +800,13 @@ function indexHtml(ctx) {
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${r3(D)}" data-width="${L.W}" data-height="${L.H}" data-fps="30">
-${host("bg", 0)}
-${host("roll", 1)}
-${host("lyrics", 2)}
-${host("hud", 3)}
-${introDur > 0 ? host("intro", 4, introDur) : ""}
+${(() => {
+  // Stacking order: background, [立繪 behind the notes], roll, lyrics, title/progress, [立繪 in front], intro card.
+  const order = ["bg", chara?.layer === "behind" && "chara", "roll", "lyrics", "hud", chara?.layer === "front" && "chara"].filter(Boolean);
+  const rows = order.map((id, z) => host(id, z));
+  if (introDur > 0) rows.push(host("intro", order.length, introDur));
+  return rows.join("\n");
+})()}
 ${hasAudio ? `      <audio id="music" class="clip" src="assets/audio.wav" data-start="0" data-duration="${r3(D)}" data-track-index="10" data-volume="1"></audio>` : ""}
     </div>
     <script>
@@ -751,6 +832,9 @@ export function writeProject(dir, ctx) {
   fs.writeFileSync(path.join(dir, "compositions/roll.html"), rollScene(ctx));
   fs.writeFileSync(path.join(dir, "compositions/lyrics.html"), lyricsScene(ctx));
   fs.writeFileSync(path.join(dir, "compositions/hud.html"), hudScene(ctx));
+  const charaFile = path.join(dir, "compositions/chara.html");
+  if (ctx.chara) fs.writeFileSync(charaFile, charaScene(ctx));
+  else if (fs.existsSync(charaFile)) fs.rmSync(charaFile);
   const introFile = path.join(dir, "compositions/intro.html");
   if (ctx.introDur > 0) fs.writeFileSync(introFile, introScene(ctx));
   else if (fs.existsSync(introFile)) fs.rmSync(introFile);

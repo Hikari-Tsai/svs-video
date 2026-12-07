@@ -109,6 +109,38 @@
           <div class="field"><label>背景圖</label><div class="filepick" id="bgPick"></div></div>
           <div class="field"><label>封面小圖</label><div class="filepick" id="coverPick"></div></div>
         </div>
+        <div class="field" id="charaField">
+          <label>立繪 <span class="hint">拖曳移動，拉角落或滾輪縮放（維持長寬比）</span></label>
+          <div class="row">
+            <label class="btn" for="charaFile" tabindex="0">上傳圖片…</label>
+            <input id="charaFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <span id="charaName" class="muted small grow">未設定。建議用去背 PNG，也可以直接把圖拖到下面的畫面</span>
+            <button id="charaClear" class="btn ghost small hidden">移除</button>
+          </div>
+          <div class="row chara-opts">
+            <div class="seg small" id="charaLayerSeg" role="radiogroup" aria-label="立繪圖層">
+              <button data-v="behind">音符後面</button>
+              <button data-v="front">最前面</button>
+            </div>
+            <div class="seg small" id="charaAspectSeg" role="radiogroup" aria-label="調整哪個比例">
+              <button data-v="landscape">橫式</button>
+              <button data-v="portrait">直式</button>
+            </div>
+            <span id="charaSize" class="muted small grow"></span>
+            <button id="charaReset" class="btn ghost small">重設位置</button>
+          </div>
+          <div class="chara-wrap">
+            <div class="chara-stage" id="charaStage">
+              <canvas id="charaBack"></canvas>
+              <div class="chara-box" id="charaBox" tabindex="0" aria-label="立繪（拖曳移動，方向鍵微調，+ − 縮放）">
+                <img id="charaImg" alt="" draggable="false" />
+                <i class="hd nw" data-c="nw"></i><i class="hd ne" data-c="ne"></i><i class="hd sw" data-c="sw"></i><i class="hd se" data-c="se"></i>
+              </div>
+              <canvas id="charaFront"></canvas>
+              <div class="chara-drop" id="charaDrop">把圖片拖到這裡</div>
+            </div>
+          </div>
+        </div>
       </article>
 
       <!-- 4. lyrics -->

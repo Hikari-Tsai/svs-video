@@ -152,6 +152,17 @@ export function prepareBackground(src, outFile, w, h) {
   execFileSync("ffmpeg", ["-y", "-v", "error", "-i", src, "-vf", vf, "-frames:v", "1", "-q:v", "3", outFile]);
 }
 
+/** Character art: keep transparency, cap the long side; returns the output size. */
+export function prepareChara(src, outFile, maxSide = 2400) {
+  const vf = `scale='if(gte(iw,ih),min(${maxSide},iw),-2)':'if(gte(iw,ih),-2,min(${maxSide},ih))':flags=lanczos,format=rgba`;
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", src, "-vf", vf, "-frames:v", "1", outFile]);
+  const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", outFile], { encoding: "utf8" })
+    .trim()
+    .split(",")
+    .map(Number);
+  return { w, h };
+}
+
 export function prepareCover(src, outFile, size = 512) {
   const vf = `scale=${size}:${size}:force_original_aspect_ratio=increase,crop=${size}:${size}`;
   execFileSync("ffmpeg", ["-y", "-v", "error", "-i", src, "-vf", vf, "-frames:v", "1", "-q:v", "2", outFile]);

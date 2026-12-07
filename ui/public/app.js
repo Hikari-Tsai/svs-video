@@ -128,7 +128,7 @@ async function listenNow(keepPosition) {
 
 const DEFAULTS = {
   extras: [], backings: [], theme: "night", aspect: "both", title: "", subtitle: "", credit: "", zoom: 1, reverb: 20, volumes: {}, f0: "auto",
-  lyricsTrack: "", lyricsText: null, bg: "", cover: "", quality: "standard", previewStart: null, previewLength: 15, previewAspect: "landscape", start: "", end: "",
+  lyricsTrack: "", lyricsText: null, bg: "", cover: "", quality: "standard", previewStart: null, previewLength: 15, previewAspect: "landscape", start: "", end: "", chara: null,
 };
 
 const state = { meta: null, projects: [], info: null, s: null, jobs: new Map(), openLogs: new Set(), alignBusy: new Set() };
@@ -368,9 +368,322 @@ function renderLook() {
     .map((t) => `<option value="${t.index}">${esc(t.name)}${t.singer ? " · " + esc(t.singer) : ""}（${t.notes} 音符）</option>`)
     .join("");
   $("lyricsTrack").value = s.lyricsTrack !== "" ? s.lyricsTrack : i.lyricTrack;
+  renderChara();
   for (const k of ["bg", "cover"]) {
     $(k + "Pick").innerHTML = `<span class="fname" title="${esc(s[k])}">${s[k] ? esc(base(s[k])) : "未設定"}</span><button class="btn small" data-pick="${k}">選擇…</button>${s[k] ? `<button class="x" data-clear="${k}" aria-label="清除">×</button>` : ""}`;
   }
+}
+
+/* ---------------- 立繪 ---------------- */
+
+const chara = { aspect: "landscape", drag: null };
+const MIN_W = 0.03;
+
+function charaLayout() {
+  return state.meta.layouts[chara.aspect];
+}
+
+function defaultBox(asp) {
+  return { ...state.meta.layouts[asp].chara };
+}
+
+/** Box height as a fraction of the frame height (width is a fraction of the frame width). */
+function boxHFrac(b, c = state.s.chara) {
+  const L = charaLayout();
+  return (b.w * L.W * c.ih) / c.iw / L.H;
+}
+
+function curBox() {
+  const c = state.s.chara;
+  c.box ||= {};
+  c.box[chara.aspect] ||= defaultBox(chara.aspect);
+  return c.box[chara.aspect];
+}
+
+function drawStage() {
+  const L = charaLayout();
+  const t = state.meta.themes[state.s?.theme || "night"];
+  const stage = $("charaStage");
+  for (const id of ["charaBack", "charaFront"]) {
+    const cv = $(id);
+    const r = stage.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+  }
+  const k = $("charaBack").width / L.W;
+  // Background layer: the theme gradient.
+  let g = $("charaBack").getContext("2d");
+  g.setTransform(k, 0, 0, k, 0, 0);
+  const rg = g.createRadialGradient(L.W / 2, 0, 0, L.W / 2, 0, Math.max(L.W, L.H) * 0.9);
+  rg.addColorStop(0, t.bg1);
+  rg.addColorStop(1, t.bg0);
+  g.fillStyle = rg;
+  g.fillRect(0, 0, L.W, L.H);
+  // Notes layer: a sketch of the full-bleed roll, lyrics band and HUD.
+  g = $("charaFront").getContext("2d");
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.clearRect(0, 0, L.W, L.H);
+  g.strokeStyle = "rgba(255,255,255,.05)";
+  g.lineWidth = 1;
+  for (let y = L.roll.top % L.rowH; y < L.H; y += L.rowH) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(L.W, y);
+    g.stroke();
+  }
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const lead = t.tracks?.[0] || t.accent;
+  let x = -40;
+  let row = 6;
+  while (x < L.W) {
+    const w = 60 + rnd() * 220;
+    row = Math.max(1, Math.min(Math.floor(L.roll.h / L.rowH) - 1, row + Math.round((rnd() - 0.5) * 5)));
+    const y = L.roll.top + row * L.rowH;
+    g.globalAlpha = x + w < L.ph ? 0.4 : 0.95;
+    g.fillStyle = lead;
+    roundRect(g, x, y + L.rowH * 0.09, w - 8, L.rowH * 0.82, L.rowH * 0.3);
+    if (rnd() < 0.45) {
+      g.globalAlpha *= 0.45;
+      roundRect(g, x + 10, y - L.rowH * 3 + L.rowH * 0.09, w - 18, L.rowH * 0.82, L.rowH * 0.3);
+    }
+    x += w + rnd() * 30;
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = "rgba(255,255,255,.85)";
+  g.fillRect(L.ph - 2, 0, 4, L.H);
+  // Lyrics band
+  const bandTop = L.lyr.cur - L.lyr.font * 1.3;
+  const bandBot = L.lyr.next + L.lyr.font * 0.8;
+  const lg = g.createLinearGradient(0, bandTop, 0, bandBot);
+  lg.addColorStop(0, t.bg0 + "00");
+  lg.addColorStop(0.3, t.bg0 + "b0");
+  lg.addColorStop(0.7, t.bg0 + "b0");
+  lg.addColorStop(1, t.bg0 + "00");
+  g.fillStyle = lg;
+  g.fillRect(0, bandTop, L.W, bandBot - bandTop);
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.fillStyle = "#fff";
+  g.font = `700 ${L.lyr.font}px system-ui, sans-serif`;
+  g.fillText("ここに歌詞が出ます", L.W / 2, L.lyr.cur);
+  g.globalAlpha = 0.55;
+  g.font = `700 ${L.lyr.font * L.lyr.nextScale}px system-ui, sans-serif`;
+  g.fillText("次の行の歌詞", L.W / 2, L.lyr.next);
+  g.globalAlpha = 1;
+  g.textAlign = L.hud.align;
+  g.font = `700 ${L.hud.title}px system-ui, sans-serif`;
+  g.fillText(state.s.title || state.info?.name || "Title", L.hud.x + (L.hud.align === "left" ? L.hud.cover + 24 : 0), L.hud.y + L.hud.title);
+  g.fillStyle = "rgba(255,255,255,.25)";
+  g.fillRect(L.prog.x, L.prog.y, L.prog.w, 6);
+  g.fillStyle = t.accent;
+  g.fillRect(L.prog.x, L.prog.y, L.prog.w * 0.35, 6);
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.roundRect(x, y, Math.max(0, w), h, r);
+  g.fill();
+}
+
+function placeBox() {
+  const c = state.s.chara;
+  if (!c) return;
+  const b = curBox();
+  const hf = boxHFrac(b);
+  const el = $("charaBox");
+  el.style.left = `${(b.x - b.w / 2) * 100}%`;
+  el.style.top = `${(b.y - hf / 2) * 100}%`;
+  el.style.width = `${b.w * 100}%`;
+  el.style.height = `${hf * 100}%`;
+  const L = charaLayout();
+  $("charaSize").textContent = `${Math.round(b.w * L.W)} × ${Math.round(hf * L.H)} px（畫面 ${L.W}×${L.H}）`;
+}
+
+function renderChara() {
+  const c = state.s.chara;
+  if (c && !state.meta.layouts[chara.aspect]) chara.aspect = "landscape";
+  // Follow the output aspect when only one is being rendered.
+  if (state.s.aspect !== "both") chara.aspect = state.s.aspect;
+  const stage = $("charaStage");
+  stage.classList.toggle("portrait", chara.aspect === "portrait");
+  stage.classList.toggle("empty", !c);
+  stage.classList.toggle("front", c?.layer === "front");
+  stage.classList.toggle("behind", c?.layer !== "front");
+  setSeg("charaLayerSeg", c?.layer || "behind");
+  setSeg("charaAspectSeg", chara.aspect);
+  for (const b of $("charaAspectSeg").querySelectorAll("button")) b.disabled = state.s.aspect !== "both" && b.dataset.v !== state.s.aspect;
+  $("charaName").textContent = c ? `${c.name}（${c.iw}×${c.ih}）` : "未設定。建議用去背 PNG，也可以直接把圖拖到下面的畫面";
+  $("charaName").title = c?.path || "";
+  $("charaClear").classList.toggle("hidden", !c);
+  $("charaReset").disabled = !c;
+  $("charaSize").textContent = "";
+  if (c) {
+    const src = `/api/media?path=${encodeURIComponent(c.path)}`;
+    if ($("charaImg").getAttribute("src") !== src) $("charaImg").src = src;
+    placeBox();
+  } else $("charaImg").removeAttribute("src");
+  requestAnimationFrame(drawStage);
+}
+
+async function uploadChara(file) {
+  if (!file) return;
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return toast("只支援 PNG、JPG、WebP、GIF 圖檔", true);
+  toast("上傳立繪中…");
+  try {
+    const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "Content-Type": file.type, "X-SVS": "1" }, body: file });
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || res.statusText);
+    const prev = state.s.chara;
+    state.s.chara = {
+      path: r.path, name: r.name, iw: r.w, ih: r.h, layer: prev?.layer || "behind",
+      box: prev?.box || { landscape: defaultBox("landscape"), portrait: defaultBox("portrait") },
+    };
+    // A much taller or wider image than before: keep its centre, but make sure it still fits on screen.
+    for (const asp of ["landscape", "portrait"]) {
+      const L = state.meta.layouts[asp];
+      const b = state.s.chara.box[asp];
+      const hf = (b.w * L.W * r.h) / r.w / L.H;
+      if (hf > 1.2) b.w *= 1.2 / hf;
+    }
+    save();
+    renderChara();
+    toast("立繪已加入，拖曳調整位置");
+  } catch (e) {
+    toast("上傳失敗：" + e.message, true);
+  }
+}
+
+function bindChara() {
+  $("charaFile").addEventListener("change", (e) => {
+    uploadChara(e.target.files[0]);
+    e.target.value = "";
+  });
+  $("charaClear").addEventListener("click", () => {
+    state.s.chara = null;
+    save();
+    renderChara();
+  });
+  $("charaReset").addEventListener("click", () => {
+    if (!state.s.chara) return;
+    state.s.chara.box[chara.aspect] = defaultBox(chara.aspect);
+    save();
+    placeBox();
+  });
+  $("charaLayerSeg").addEventListener("click", (e) => {
+    const v = e.target.dataset.v;
+    if (!v || !state.s.chara) return;
+    state.s.chara.layer = v;
+    save();
+    renderChara();
+  });
+  $("charaAspectSeg").addEventListener("click", (e) => {
+    const v = e.target.dataset.v;
+    if (!v || e.target.disabled) return;
+    chara.aspect = v;
+    renderChara();
+  });
+
+  const stage = $("charaStage");
+  stage.addEventListener("dragover", (e) => {
+    if (![...e.dataTransfer.types].includes("Files")) return;
+    e.preventDefault();
+    stage.classList.add("drop");
+  });
+  stage.addEventListener("dragleave", () => stage.classList.remove("drop"));
+  stage.addEventListener("drop", (e) => {
+    e.preventDefault();
+    stage.classList.remove("drop");
+    uploadChara(e.dataTransfer.files[0]);
+  });
+
+  // Pointer: drag the box to move it; drag a corner to resize around the opposite corner (aspect ratio kept).
+  const box = $("charaBox");
+  const frac = (e) => {
+    const r = stage.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  };
+  box.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !state.s.chara) return;
+    e.preventDefault();
+    box.focus();
+    box.setPointerCapture(e.pointerId);
+    const b = curBox();
+    const hf = boxHFrac(b);
+    const [px, py] = frac(e);
+    const corner = e.target.dataset?.c;
+    if (corner) {
+      // Anchor = the corner opposite the one grabbed.
+      const ax = corner.includes("w") ? b.x + b.w / 2 : b.x - b.w / 2;
+      const ay = corner.includes("n") ? b.y + hf / 2 : b.y - hf / 2;
+      chara.drag = { mode: "resize", ax, ay, sx: corner.includes("w") ? -1 : 1, sy: corner.includes("n") ? -1 : 1 };
+    } else chara.drag = { mode: "move", dx: px - b.x, dy: py - b.y };
+    box.classList.add("dragging", "active");
+  });
+  box.addEventListener("pointermove", (e) => {
+    const d = chara.drag;
+    if (!d) return;
+    const b = curBox();
+    const [px, py] = frac(e);
+    if (d.mode === "move") {
+      b.x = Math.min(1.2, Math.max(-0.2, px - d.dx));
+      b.y = Math.min(1.2, Math.max(-0.2, py - d.dy));
+    } else {
+      const L = charaLayout();
+      const c = state.s.chara;
+      const ratio = (L.H * c.iw) / (L.W * c.ih); // width fraction per height fraction
+      // Whichever axis the pointer went further along drives the size.
+      const w = Math.max(MIN_W, Math.max((px - d.ax) * d.sx, (py - d.ay) * d.sy * ratio), 0);
+      const hf = w / ratio;
+      b.w = Math.min(3, w);
+      b.x = d.ax + (d.sx * b.w) / 2;
+      b.y = d.ay + (d.sy * hf) / 2;
+    }
+    placeBox();
+  });
+  const end = () => {
+    if (!chara.drag) return;
+    chara.drag = null;
+    box.classList.remove("dragging", "active");
+    save();
+  };
+  box.addEventListener("pointerup", end);
+  box.addEventListener("pointercancel", end);
+
+  const scale = (f) => {
+    const b = curBox();
+    b.w = Math.min(3, Math.max(MIN_W, b.w * f));
+    placeBox();
+    clearTimeout(chara.saveT);
+    chara.saveT = setTimeout(save, 250);
+  };
+  box.addEventListener(
+    "wheel",
+    (e) => {
+      if (!state.s?.chara) return;
+      e.preventDefault();
+      scale(Math.exp(-e.deltaY * 0.0015));
+    },
+    { passive: false },
+  );
+  box.addEventListener("keydown", (e) => {
+    if (!state.s.chara) return;
+    const b = curBox();
+    const step = e.shiftKey ? 0.02 : 0.004;
+    const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (mv) {
+      b.x += mv[0];
+      b.y += mv[1];
+      placeBox();
+    } else if (e.key === "+" || e.key === "=") scale(1.05);
+    else if (e.key === "-") scale(1 / 1.05);
+    else return;
+    e.preventDefault();
+    clearTimeout(chara.saveT);
+    chara.saveT = setTimeout(save, 250);
+  });
+  new ResizeObserver(() => state.s && drawStage()).observe(stage);
 }
 
 /* ---------------- lyrics ---------------- */
@@ -516,6 +829,7 @@ function renderAll() {
 }
 
 function bind() {
+  bindChara();
   $("projectSearch").addEventListener("input", renderProjects);
   $("projectList").addEventListener("click", (e) => {
     const li = e.target.closest("li[data-path]");
@@ -617,6 +931,7 @@ function bind() {
     }
     save();
     renderNote();
+    renderChara();
   });
   $("themeList").addEventListener("click", (e) => {
     const b = e.target.closest("[data-theme]");

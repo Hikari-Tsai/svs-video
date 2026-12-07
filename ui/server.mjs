@@ -6,7 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { spawn, execFile } from "node:child_process";
+import { spawn, execFile, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadUstx } from "../src/ustx.mjs";
 import { detectAudio, probeDuration, mixAudio, applyReverb, assignRoles, applyVolumes, DEFAULT_CHO_VOLUME } from "../src/audio.mjs";
@@ -277,6 +277,13 @@ function buildArgs(s, kind, id) {
   if (s.theme) a.push("--theme", s.theme);
   for (const k of ["title", "subtitle", "credit", "bg", "cover"]) if (s[k]) a.push(`--${k}`, String(s[k]));
   if (s.zoom && +s.zoom !== 1) a.push("--zoom", String(s.zoom));
+  if (s.chara?.path && fs.existsSync(s.chara.path)) {
+    a.push("--chara", s.chara.path, "--chara-layer", s.chara.layer === "front" ? "front" : "behind");
+    for (const asp of ["landscape", "portrait"]) {
+      const b = s.chara.box?.[asp];
+      if (b && [b.x, b.y, b.w].every((v) => isFinite(+v))) a.push(`--chara-box-${asp}`, [b.x, b.y, b.w].map((v) => (+v).toFixed(4)).join(","));
+    }
+  }
   if (s.reverb != null) a.push("--reverb", String(s.reverb));
   for (const [file, v] of Object.entries(s.volumes || {})) if (isFinite(+v)) a.push("--volume", `${file}=${+v}`);
   if (s.choVolume != null && isFinite(+s.choVolume)) a.push("--cho-volume", String(+s.choVolume));
@@ -451,7 +458,41 @@ function sendJson(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".wav": "audio/wav" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4", ".wav": "audio/wav" };
+
+/* ---------------- image upload (立繪) ---------------- */
+const UPLOAD_EXT = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif" };
+async function upload(req, url) {
+  const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+  const ext = UPLOAD_EXT[type];
+  if (!ext) throw new Error("只支援 PNG、JPG、WebP、GIF 圖檔");
+  const chunks = [];
+  let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > 40 * 1024 * 1024) throw new Error("圖檔太大（上限 40 MB）");
+    chunks.push(c);
+  }
+  const buf = Buffer.concat(chunks);
+  const dir = path.join(OUT, ".ui", "uploads");
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, crypto.createHash("sha1").update(buf).digest("hex").slice(0, 16) + ext);
+  if (!fs.existsSync(file)) fs.writeFileSync(file, buf);
+  // Make sure ffmpeg can read it, and hand back its size for the placement editor.
+  let w, h;
+  try {
+    [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file], { encoding: "utf8" })
+      .trim()
+      .split(",")
+      .map(Number);
+  } catch {}
+  if (!(w > 0 && h > 0)) {
+    fs.rmSync(file, { force: true });
+    throw new Error("無法讀取這張圖");
+  }
+  const name = String(url.searchParams.get("name") || path.basename(file)).slice(0, 200);
+  return { path: file, name, w, h };
+}
 
 function sendFile(req, res, file) {
   const st = fs.statSync(file);
@@ -486,6 +527,7 @@ export function startServer({ port = 5178, host = "127.0.0.1" } = {}) {
     try {
       if (req.method === "POST") {
         if (req.headers["x-svs"] !== "1") return sendJson(res, 403, { error: "forbidden" });
+        if (url.pathname === "/api/upload") return sendJson(res, 200, await upload(req, url));
         const body = await readBody(req);
         switch (url.pathname) {
           case "/api/pick":
@@ -520,6 +562,7 @@ export function startServer({ port = 5178, host = "127.0.0.1" } = {}) {
           themes: Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, { bg0: t.bg0, bg1: t.bg1, accent: t.tracks[0], accent2: t.tracks[1], blobs: t.blobs }])),
           out: OUT,
           home: HOME,
+          layouts: Object.fromEntries(Object.entries(LAYOUTS).map(([k, l]) => [k, { W: l.W, H: l.H, ph: l.ph, rowH: l.rowH, roll: l.roll, lyr: l.lyr, hud: l.hud, prog: l.prog, chara: l.chara }])),
         });
       if (url.pathname === "/api/scan") return sendJson(res, 200, await scanUstx());
       if (url.pathname === "/api/jobs") return sendJson(res, 200, jobs.map(publicJob));

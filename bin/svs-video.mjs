@@ -8,7 +8,7 @@ import { spawnSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadUstx } from "../src/ustx.mjs";
 import { detectScript, toSyllables, autoLines, linesToText, linesFromFile } from "../src/lyrics.mjs";
-import { detectAudio, mixAudio, probeDuration, prepareBackground, prepareCover, applyReverb, assignRoles, applyVolumes, DEFAULT_CHO_VOLUME } from "../src/audio.mjs";
+import { detectAudio, mixAudio, probeDuration, prepareBackground, prepareCover, prepareChara, applyReverb, assignRoles, applyVolumes, DEFAULT_CHO_VOLUME } from "../src/audio.mjs";
 import { LAYOUTS, writeProject } from "../src/build.mjs";
 import { THEMES } from "../src/themes.mjs";
 import { f0FromAudio, f0FromUstx } from "../src/f0.mjs";
@@ -63,6 +63,10 @@ const HELP = `svs-video — OpenUtau 專案 (.ustx) → 歌詞 / 鋼琴捲簾影
   --theme <name>      ${Object.keys(THEMES).join(" | ")} (預設 night)
   --bg <image>        背景圖（自動模糊、壓暗、緩慢推近）
   --cover <image>     封面小圖（橫式標題旁）
+  --chara <image>     立繪（建議去背 PNG）。預設放在音符後面、背景前面
+  --chara-layer <l>   behind（音符與背景之間，預設）| front（最前面，蓋過音符和歌詞）
+  --chara-box <x,y,w> 立繪位置與大小：中心 x、中心 y、寬度，都是畫面的比例（0–1），高度依原圖比例。
+                      --chara-box-landscape / --chara-box-portrait 可分別指定橫式、直式
   --title <text>      歌名（預設：檔名）
   --subtitle <text>   副標（預設：Vocal: <聲庫名>）
   --credit <text>     原作者等額外資訊
@@ -103,6 +107,11 @@ const { values: o, positionals } = parseArgs({
     theme: { type: "string", default: "night" },
     bg: { type: "string" },
     cover: { type: "string" },
+    chara: { type: "string" },
+    "chara-layer": { type: "string", default: "behind" },
+    "chara-box": { type: "string" },
+    "chara-box-landscape": { type: "string" },
+    "chara-box-portrait": { type: "string" },
     title: { type: "string" },
     subtitle: { type: "string" },
     credit: { type: "string" },
@@ -144,6 +153,20 @@ const die = (m) => {
 const aspectMap = { landscape: ["landscape"], "16:9": ["landscape"], portrait: ["portrait"], "9:16": ["portrait"], both: ["landscape", "portrait"] };
 const aspects = aspectMap[o.aspect] || die(`Unknown --aspect ${o.aspect}`);
 const theme = THEMES[o.theme] || die(`Unknown --theme ${o.theme} (${Object.keys(THEMES).join(", ")})`);
+
+// 立繪 (character art): file, layer and per-aspect box "x,y,w" (centre and width as fractions of the frame).
+if (o.chara && !fs.existsSync(o.chara)) die(`File not found: ${o.chara}`);
+const charaLayer = o["chara-layer"];
+if (!["behind", "front"].includes(charaLayer)) die(`--chara-layer must be behind or front (got ${charaLayer})`);
+const parseBox = (v, name) => {
+  const p = String(v).split(",").map((x) => parseFloat(x));
+  if (p.length !== 3 || p.some((x) => !isFinite(x)) || !(p[2] > 0)) die(`${name} expects x,y,w as fractions, e.g. 0.8,0.6,0.25 (got ${v})`);
+  return { x: p[0], y: p[1], w: p[2] };
+};
+const charaBox = (aspect, L) => {
+  const v = o[`chara-box-${aspect}`] ?? o["chara-box"];
+  return v != null ? parseBox(v, o[`chara-box-${aspect}`] != null ? `--chara-box-${aspect}` : "--chara-box") : { ...L.chara };
+};
 const qualityMap = { draft: "draft", standard: "looks", high: "delivery" };
 const quality = qualityMap[o.quality] || die(`Unknown --quality ${o.quality}`);
 
@@ -285,6 +308,7 @@ if (o.lyrics) {
 const syllableStart = new Map();
 for (const s of syls) syllableStart.set(s.notes[0], s.text);
 const rollNotesAll = [];
+const harmonyTracks = []; // { u, t, key, color } for every audible non-lyric track
 let colorIdx = 0;
 const addTracks = (u, key) => {
   const used = [...new Set(u.notes.map((n) => n.track))].sort((a, b) => a - b);
@@ -292,6 +316,7 @@ const addTracks = (u, key) => {
     const tr = u.tracks[t];
     if (tr && !tr.audible) continue;
     const c = u === main && t === lyricTrack ? 0 : ++colorIdx;
+    if (c) harmonyTracks.push({ u, t, key: `${key}:${t}`, color: c });
     for (const n of u.notes)
       if (n.track === t)
         rollNotesAll.push({
@@ -324,6 +349,26 @@ if (o.f0 !== "off") {
   f0 = { step: raw.step, tones: Array.from(raw.tones.slice(off)) };
   log(`F0 line: ${wav ? `measured from ${path.basename(wav)}` : "OpenUtau pitch curve from the .ustx"}`);
 }
+// Harmony parts get their own faint pitch line and cursor (first three harmony tracks).
+const f0h = [];
+if (o.f0 !== "off") {
+  for (const h of harmonyTracks.slice(0, 3)) {
+    const notes = h.u.notes.filter((n) => n.track === h.t);
+    if (!notes.some((n) => dl(n.t1) > 0 && dl(n.t0) < D)) continue;
+    let curve = null;
+    let from = "";
+    try {
+      const wav = o.f0 !== "ustx" ? detectAudio(h.u).sources.find((x) => x.isolated && x.track === h.t)?.path : null;
+      curve = wav ? f0FromAudio(wav, notes) : f0FromUstx(notes, h.u.pitd.filter((c) => c.track === h.t), h.u.endSec);
+      from = wav ? path.basename(wav) : "ustx";
+    } catch (e) {
+      log(`Harmony F0 (${h.key}) skipped: ${e.message}`);
+    }
+    const off = Math.round(start / (curve?.step || 1));
+    f0h.push({ key: h.key, color: h.color, f0: curve ? { step: curve.step, tones: Array.from(curve.tones.slice(off)) } : null });
+    log(`Harmony pitch line: ${h.u.tracks[h.t]?.name || h.key}${from ? ` (${from})` : ""}`);
+  }
+}
 
 /* ---------- metadata ---------- */
 const singer = main.tracks[lyricTrack]?.singer;
@@ -352,6 +397,11 @@ for (const aspect of aspects) {
   const hasBg = !!o.bg;
   const hasCover = !!o.cover;
   fs.mkdirSync(path.join(dir, "assets"), { recursive: true });
+  let chara = null;
+  if (o.chara) {
+    const size = prepareChara(o.chara, path.join(dir, "assets/chara.png"));
+    chara = { layer: charaLayer, box: charaBox(aspect, L), iw: size.w, ih: size.h };
+  }
   if (hasBg) prepareBackground(o.bg, path.join(dir, "assets/bg.jpg"), L.W, L.H);
   if (hasCover) prepareCover(o.cover, path.join(dir, "assets/cover.jpg"));
   const hasAudio = fs.existsSync(audioFile);
@@ -378,11 +428,13 @@ for (const aspect of aspects) {
     meta,
     introDur,
     f0,
+    f0h,
     zoom: o.zoom ? Math.min(4, Math.max(0.3, parseFloat(o.zoom))) : 1,
     noteHeight: o["note-height"] ? Math.max(6, parseFloat(o["note-height"])) : 0,
     hasBg,
     hasCover,
     hasAudio,
+    chara,
   });
   log(`${aspect}: project → ${path.relative(process.cwd(), dir)}  (${ls.length} lyric lines)`);
   outputs.push({ aspect, dir, mp4: path.join(outRoot, `${slug}-${aspect}.mp4`) });
