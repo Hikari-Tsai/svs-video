@@ -274,6 +274,7 @@ function buildArgs(s, kind, id) {
     a.push("--add-audio", b.path + at);
   }
   if (s.noAutoAudio) a.push("--no-auto-audio");
+  if (s.noLyrics) a.push("--no-lyrics");
   if (s.theme) a.push("--theme", s.theme);
   for (const k of ["title", "subtitle", "credit", "bg", "cover"]) if (s[k]) a.push(`--${k}`, String(s[k]));
   if (s.zoom && +s.zoom !== 1) a.push("--zoom", String(s.zoom));

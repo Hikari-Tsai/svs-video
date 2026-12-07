@@ -128,7 +128,7 @@ async function listenNow(keepPosition) {
 
 const DEFAULTS = {
   extras: [], backings: [], theme: "night", aspect: "both", title: "", subtitle: "", credit: "", zoom: 1, reverb: 20, volumes: {}, f0: "auto",
-  lyricsTrack: "", lyricsText: null, bg: "", cover: "", quality: "standard", previewStart: null, previewLength: 15, previewAspect: "landscape", start: "", end: "", chara: null,
+  lyricsTrack: "", lyricsText: null, bg: "", cover: "", quality: "standard", previewStart: null, previewLength: 15, previewAspect: "landscape", start: "", end: "", chara: null, noLyrics: false,
 };
 
 const state = { meta: null, projects: [], info: null, s: null, jobs: new Map(), openLogs: new Set(), alignBusy: new Set() };
@@ -454,24 +454,27 @@ function drawStage() {
   g.fillStyle = "rgba(255,255,255,.85)";
   g.fillRect(L.ph - 2, 0, 4, L.H);
   // Lyrics band
-  const bandTop = L.lyr.cur - L.lyr.font * 1.3;
-  const bandBot = L.lyr.next + L.lyr.font * 0.8;
-  const lg = g.createLinearGradient(0, bandTop, 0, bandBot);
-  lg.addColorStop(0, t.bg0 + "00");
-  lg.addColorStop(0.3, t.bg0 + "b0");
-  lg.addColorStop(0.7, t.bg0 + "b0");
-  lg.addColorStop(1, t.bg0 + "00");
-  g.fillStyle = lg;
-  g.fillRect(0, bandTop, L.W, bandBot - bandTop);
-  g.textAlign = "center";
-  g.textBaseline = "alphabetic";
+  if (!state.s.noLyrics) {
+    const bandTop = L.lyr.cur - L.lyr.font * 1.3;
+    const bandBot = L.lyr.next + L.lyr.font * 0.8;
+    const lg = g.createLinearGradient(0, bandTop, 0, bandBot);
+    lg.addColorStop(0, t.bg0 + "00");
+    lg.addColorStop(0.3, t.bg0 + "b0");
+    lg.addColorStop(0.7, t.bg0 + "b0");
+    lg.addColorStop(1, t.bg0 + "00");
+    g.fillStyle = lg;
+    g.fillRect(0, bandTop, L.W, bandBot - bandTop);
+    g.textAlign = "center";
+    g.textBaseline = "alphabetic";
+    g.fillStyle = "#fff";
+    g.font = `700 ${L.lyr.font}px system-ui, sans-serif`;
+    g.fillText("ここに歌詞が出ます", L.W / 2, L.lyr.cur);
+    g.globalAlpha = 0.55;
+    g.font = `700 ${L.lyr.font * L.lyr.nextScale}px system-ui, sans-serif`;
+    g.fillText("次の行の歌詞", L.W / 2, L.lyr.next);
+    g.globalAlpha = 1;
+  }
   g.fillStyle = "#fff";
-  g.font = `700 ${L.lyr.font}px system-ui, sans-serif`;
-  g.fillText("ここに歌詞が出ます", L.W / 2, L.lyr.cur);
-  g.globalAlpha = 0.55;
-  g.font = `700 ${L.lyr.font * L.lyr.nextScale}px system-ui, sans-serif`;
-  g.fillText("次の行の歌詞", L.W / 2, L.lyr.next);
-  g.globalAlpha = 1;
   g.textAlign = L.hud.align;
   g.font = `700 ${L.hud.title}px system-ui, sans-serif`;
   g.fillText(state.s.title || state.info?.name || "Title", L.hud.x + (L.hud.align === "left" ? L.hud.cover + 24 : 0), L.hud.y + L.hud.title);
@@ -690,6 +693,14 @@ function bindChara() {
 
 function renderLyricsStatus() {
   const s = state.s;
+  $("showLyrics").checked = !s.noLyrics;
+  $("editLyrics").disabled = !!s.noLyrics;
+  $("resetLyrics").disabled = !!s.noLyrics;
+  if (s.noLyrics) {
+    $("lyricsStatus").textContent = "字幕已關閉：影片不顯示歌詞，捲簾會往下多用歌詞的空間。音符上的小字仍會保留。";
+    $("resetLyrics").classList.toggle("hidden", !s.lyricsText);
+    return;
+  }
   const custom = !!s.lyricsText;
   const n = custom ? s.lyricsText.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#")).length : 0;
   $("lyricsStatus").textContent = custom ? `使用自訂歌詞（${n} 行）。` : `目前是自動分行（${state.info.syllables} 個音節）。可以把假名換成漢字、調整每一行在哪裡斷開。`;
@@ -977,6 +988,12 @@ function bind() {
     renderLook();
   });
 
+  $("showLyrics").addEventListener("change", (e) => {
+    state.s.noLyrics = !e.target.checked;
+    save();
+    renderLyricsStatus();
+    drawStage();
+  });
   $("editLyrics").addEventListener("click", () => openLyrics().catch((e) => toast(e.message, true)));
   $("resetLyrics").addEventListener("click", () => {
     state.s.lyricsText = null;

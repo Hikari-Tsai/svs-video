@@ -802,7 +802,7 @@ function indexHtml(ctx) {
     <div id="root" data-composition-id="main" data-start="0" data-duration="${r3(D)}" data-width="${L.W}" data-height="${L.H}" data-fps="30">
 ${(() => {
   // Stacking order: background, [立繪 behind the notes], roll, lyrics, title/progress, [立繪 in front], intro card.
-  const order = ["bg", chara?.layer === "behind" && "chara", "roll", "lyrics", "hud", chara?.layer === "front" && "chara"].filter(Boolean);
+  const order = ["bg", chara?.layer === "behind" && "chara", "roll", !ctx.noLyrics && "lyrics", "hud", chara?.layer === "front" && "chara"].filter(Boolean);
   const rows = order.map((id, z) => host(id, z));
   if (introDur > 0) rows.push(host("intro", order.length, introDur));
   return rows.join("\n");
@@ -830,7 +830,9 @@ export function writeProject(dir, ctx) {
   fs.writeFileSync(path.join(dir, "index.html"), indexHtml(ctx));
   fs.writeFileSync(path.join(dir, "compositions/bg.html"), bgScene(ctx));
   fs.writeFileSync(path.join(dir, "compositions/roll.html"), rollScene(ctx));
-  fs.writeFileSync(path.join(dir, "compositions/lyrics.html"), lyricsScene(ctx));
+  const lyricsFile = path.join(dir, "compositions/lyrics.html");
+  if (!ctx.noLyrics) fs.writeFileSync(lyricsFile, lyricsScene(ctx));
+  else if (fs.existsSync(lyricsFile)) fs.rmSync(lyricsFile);
   fs.writeFileSync(path.join(dir, "compositions/hud.html"), hudScene(ctx));
   const charaFile = path.join(dir, "compositions/chara.html");
   if (ctx.chara) fs.writeFileSync(charaFile, charaScene(ctx));

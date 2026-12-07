@@ -79,6 +79,7 @@ const HELP = `svs-video — OpenUtau 專案 (.ustx) → 歌詞 / 鋼琴捲簾影
 歌詞:
   --lyrics <file>     使用編輯過的歌詞檔（先跑一次，修改輸出的 lyrics.txt）
   --lyrics-track <n>  用第 n 軌（從 0 起算）當歌詞軌（預設：音符最多的軌）
+  --no-lyrics         不顯示歌詞字幕（音符上的小字保留），捲簾會往下多用歌詞的空間
   --extra <ustx>      額外的和聲專案，音符一起顯示並混音（可重複）
 
 音訊（預設自動偵測 Export/ 內 OpenUtau 匯出的 WAV + 專案裡的伴奏 wave part）:
@@ -125,6 +126,7 @@ const { values: o, positionals } = parseArgs({
     audio: { type: "string", multiple: true, default: [] },
     "add-audio": { type: "string", multiple: true, default: [] },
     "no-auto-audio": { type: "boolean", default: false },
+    "no-lyrics": { type: "boolean", default: false },
     reverb: { type: "string", default: "20" },
     volume: { type: "string", multiple: true, default: [] },
     "cho-volume": { type: "string", default: String(DEFAULT_CHO_VOLUME) },
@@ -381,7 +383,10 @@ const meta = {
 /* ---------- build each aspect ---------- */
 const outputs = [];
 for (const aspect of aspects) {
-  const L = LAYOUTS[aspect];
+  const noLyrics = o["no-lyrics"];
+  // Without lyrics the camera's focus window reaches down to just above the progress bar.
+  const L0 = LAYOUTS[aspect];
+  const L = noLyrics ? { ...L0, roll: { top: L0.roll.top, h: L0.prog.y - L0.roll.top - 80 } } : L0;
   const ls = (o.lyrics ? lines : allLinesAuto(L.maxChars))
     .map((l) => ({
       ...l,
@@ -429,6 +434,7 @@ for (const aspect of aspects) {
     introDur,
     f0,
     f0h,
+    noLyrics,
     zoom: o.zoom ? Math.min(4, Math.max(0.3, parseFloat(o.zoom))) : 1,
     noteHeight: o["note-height"] ? Math.max(6, parseFloat(o["note-height"])) : 0,
     hasBg,
