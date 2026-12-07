@@ -14,16 +14,44 @@ import { THEMES } from "../src/themes.mjs";
 import { f0FromAudio, f0FromUstx } from "../src/f0.mjs";
 import { alignBacking } from "../src/align.mjs";
 
-// hyperframes: $HYPERFRAMES_BIN, else the copy install.sh puts in <repo>/.tools, else PATH.
-const LOCAL_HF = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".tools", "bin", "hyperframes");
-const HF = process.env.HYPERFRAMES_BIN || (fs.existsSync(LOCAL_HF) ? LOCAL_HF : "hyperframes");
-const HF_CMD = HF === "hyperframes" ? "hyperframes" : JSON.stringify(path.relative(process.cwd(), HF) || HF);
+// hyperframes: $HYPERFRAMES_BIN, else the copy the installer puts in <repo>/.tools, else PATH.
+const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".tools");
+const LOCAL_HF = path.join(TOOLS, "bin", "hyperframes");
+/**
+ * On Windows npm installs commands as .cmd shims, which Node cannot spawn without a shell (and a shell
+ * would mangle paths with spaces or quotes). So find the hyperframes package and run its JS entry with
+ * this same Node instead.
+ */
+function windowsHyperframes() {
+  const dirs = [path.join(TOOLS, "node_modules"), path.join(TOOLS, "lib", "node_modules")];
+  if (process.env.APPDATA) dirs.push(path.join(process.env.APPDATA, "npm", "node_modules"));
+  for (const d of (process.env.PATH || "").split(path.delimiter)) if (d) dirs.push(path.join(d, "node_modules"));
+  for (const d of dirs) {
+    try {
+      const pkgDir = path.join(d, "hyperframes");
+      const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+      const rel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.hyperframes;
+      if (rel && fs.existsSync(path.join(pkgDir, rel))) return path.join(pkgDir, rel);
+    } catch {}
+  }
+  return null;
+}
+let HF = process.env.HYPERFRAMES_BIN || (fs.existsSync(LOCAL_HF) ? LOCAL_HF : "hyperframes");
+let HF_PRE = [];
+if (process.platform === "win32" && !process.env.HYPERFRAMES_BIN) {
+  const js = windowsHyperframes();
+  if (js) {
+    HF = process.execPath;
+    HF_PRE = [js];
+  }
+}
+const HF_CMD = HF_PRE.length ? "hyperframes" : HF === "hyperframes" ? "hyperframes" : JSON.stringify(path.relative(process.cwd(), HF) || HF);
 const PROGRESS = process.env.SVS_PROGRESS === "1";
 
 /** Run `hyperframes render`, printing  @svs-progress {"aspect","pct","stage"}  lines; resolves like spawnSync. */
 function renderWithProgress(args, aspect) {
   return new Promise((resolve) => {
-    const child = spawn(HF, args, { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(HF, [...HF_PRE, ...args], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     const tail = [];
     let buf = "";
     const onData = (d) => {
@@ -459,9 +487,10 @@ if (o.render) {
       // Machine-readable mode for the web UI: forward HyperFrames' progress lines, keep the rest for errors.
       r = await renderWithProgress(args, aspect);
     } else {
-      r = spawnSync(HF, [...args, "--quiet"], { stdio: "inherit" });
+      r = spawnSync(HF, [...HF_PRE, ...args, "--quiet"], { stdio: "inherit" });
     }
-    if (r.error?.code === "ENOENT") die("找不到 hyperframes。請先執行 ./install.sh");
+    if (r.error?.code === "ENOENT" || r.error?.code === "EINVAL")
+      die(`找不到 hyperframes。請先執行安裝程式（${process.platform === "win32" ? "install.cmd" : "./install.sh"}）`);
     if (r.status !== 0) die(`Render failed for ${aspect}`);
     log(`Done ${aspect} in ${((Date.now() - t) / 1000).toFixed(0)}s → ${mp4}`);
     if (PROGRESS) console.log(`@svs-output ${JSON.stringify({ aspect, mp4 })}`);

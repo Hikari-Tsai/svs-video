@@ -61,20 +61,26 @@
 
 | 項目 | 版本 | 用途 |
 | --- | --- | --- |
-| macOS | Apple Silicon 或 Intel | 已在 macOS + M1 Pro 測試 |
-| [Node.js](https://nodejs.org) | 20 以上 | 執行本工具 |
+| 作業系統 | macOS（Apple Silicon 或 Intel）／ Windows 10、11 | 主要在 macOS + M1 Pro 開發與測試 |
+| [Node.js](https://nodejs.org) | 22 以上 | 執行本工具（HyperFrames 需要 22 以上） |
 | [FFmpeg](https://ffmpeg.org) | 6 以上（含 ffprobe） | 混音、分析音高、處理背景圖 |
 | [HyperFrames CLI](https://hyperframes.heygen.com) | 0.8 以上 | 把畫面渲染成 MP4（會自己下載專用的 Chrome） |
 | OpenUtau | 0.1.x | 製作 .ustx、匯出人聲 WAV |
 | 網路 | 渲染時需要 | 下載動畫函式庫（GSAP）和字型 |
 
-> **Windows / Linux**：理論上可以跑，但中文字型用的是 macOS 內建的「蘋方」，其他系統會改用備用字型。
+> **字型**：中文在 macOS 用內建的「蘋方」，Windows 用「微軟正黑體」（沒有的話用微軟雅黑），Linux 用 Noto Sans CJK。日文都用 Noto Sans JP。
+>
+> **Windows 支援**是新加入的：程式裡和平台有關的部分（選檔視窗、啟動 HyperFrames、路徑）都處理過了，但還沒有在實體 Windows 電腦上完整跑過。遇到問題歡迎開 issue。
+>
+> **Linux**：指令列可以用（安裝程式支援 apt），網頁介面的選檔視窗需要安裝 `zenity`。
 
 ---
 
 ## 安裝
 
-### 一鍵安裝（推薦）
+下面先介紹 macOS，Windows 請看 [Windows](#windows)。
+
+### macOS：一鍵安裝（推薦）
 
 把這個資料夾放到你想放的位置（例如 `~/svs-video`），然後擇一：
 
@@ -94,7 +100,7 @@ cd ~/svs-video
 | 步驟 | 內容 |
 | --- | --- |
 | 1 | Homebrew（沒有的話會先問你，安裝時要輸入 Mac 登入密碼） |
-| 2 | Node.js 20 以上、FFmpeg（含 ffprobe） |
+| 2 | Node.js 22 以上、FFmpeg（含 ffprobe） |
 | 3 | HyperFrames CLI，以及渲染用的 Chrome（第一次約 150 MB） |
 | 4 | 本專案的 npm 套件 |
 | 5 | （選用）全域指令 `svs-video` |
@@ -112,7 +118,7 @@ cd ~/svs-video
 
 > 如果全域 npm 資料夾沒有寫入權限（例如 Node.js 是從官網安裝檔裝的），安裝程式會自動改用 `--local-hyperframes` 的方式，不需要 `sudo`。`svs-video` 會優先使用 `.tools/` 裡的 HyperFrames。
 
-### 手動安裝
+### macOS：手動安裝
 
 不想用安裝程式，或想知道它做了什麼，可以照下面一步一步來。
 
@@ -128,7 +134,7 @@ cd ~/svs-video
 brew install node ffmpeg
 ```
 
-確認 `node --version` 顯示 v20 以上。
+確認 `node --version` 顯示 v22 以上。
 
 #### 3. 安裝 HyperFrames CLI 和渲染用 Chrome
 
@@ -167,6 +173,88 @@ npm link
 ```
 
 之後就可以用 `svs-video song.ustx --render` 代替 `node bin/svs-video.mjs song.ustx --render`。以下範例都用完整寫法。
+
+
+### Windows
+
+支援 Windows 10、11。
+
+#### 一鍵安裝（推薦）
+
+1. 在 GitHub 頁面按 **Code → Download ZIP**，解壓縮到你想放的位置（例如 `C:\Users\你的名字\svs-video`）。路徑可以有中文或空白。
+2. 在檔案總管雙擊 **`install.cmd`**。
+   - 如果出現「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。
+   - 也可以在解壓縮前，對 ZIP 檔按右鍵 →「內容」→ 勾選「解除封鎖」，之後就不會再跳出來。
+
+安裝程式會依序檢查，只補裝缺少的項目（可以重複執行）：
+
+| 步驟 | 內容 |
+| --- | --- |
+| 1 | Node.js LTS（用 Windows 內建的 `winget` 安裝，會先問你） |
+| 2 | FFmpeg（含 ffprobe，用 `winget` 安裝 `Gyan.FFmpeg`） |
+| 3 | HyperFrames CLI，以及渲染用的 Chrome（第一次約 150 MB） |
+| 4 | 本專案的 npm 套件 |
+| 5 | （選用）全域指令 `svs-video` |
+
+看到「安裝完成！」就可以用了。安裝過程中如果跳出「使用者帳戶控制」視窗，請按「是」。
+
+常用選項（在 PowerShell 裡、svs-video 資料夾內執行）：
+
+| 指令 | 用途 |
+| --- | --- |
+| `powershell -ExecutionPolicy Bypass -File install.ps1 -Check` | 只檢查環境，不安裝 |
+| `powershell -ExecutionPolicy Bypass -File install.ps1 -Yes` | 全部用預設答案，不發問 |
+| `powershell -ExecutionPolicy Bypass -File install.ps1 -Link` | 順便設定全域指令 `svs-video` |
+| `powershell -ExecutionPolicy Bypass -File install.ps1 -LocalHyperframes` | HyperFrames 裝在專案資料夾內（`.tools\`） |
+
+> 找不到 `winget` 的話（較舊的 Windows 10），到 Microsoft Store 安裝或更新「應用程式安裝程式」（App Installer），或手動安裝 [Node.js](https://nodejs.org)（LTS 版）和 [FFmpeg](https://www.gyan.dev/ffmpeg/builds/)（要把 `bin` 資料夾加到 PATH），再重新執行 `install.cmd`。
+
+#### 手動安裝
+
+在 PowerShell 執行：
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e
+```
+
+```powershell
+winget install --id Gyan.FFmpeg -e
+```
+
+裝完**關掉 PowerShell 再開一個新的**，讓系統讀到新的 PATH，然後：
+
+```powershell
+npm install -g hyperframes
+```
+
+```powershell
+hyperframes browser ensure
+```
+
+```powershell
+cd C:\Users\你的名字\svs-video
+```
+
+```powershell
+npm install
+```
+
+確認可以執行：
+
+```powershell
+node bin\svs-video.mjs --help
+```
+
+#### 在 Windows 上使用
+
+- **網頁介面**：在檔案總管雙擊 **`啟動介面.cmd`**，瀏覽器會自動打開 `http://127.0.0.1:5178/`。關掉那個黑色視窗就會停止。「選擇檔案…」會跳出 Windows 的選檔視窗；如果沒看到，檢查一下工作列，它可能在瀏覽器後面。專案清單會自動找下載、桌面、文件、音樂資料夾（也包含 OneDrive 裡的桌面和文件）。
+- **指令**：在 PowerShell 裡，路徑用反斜線，有空白就加引號，其他參數和 macOS 完全一樣：
+
+```powershell
+node bin\svs-video.mjs "C:\Users\你的名字\Downloads\我的歌\我的歌.ustx" --render
+```
+
+- 在 macOS 存檔的 `.ustx` 可以直接在 Windows 用，反過來也可以；專案裡伴奏的路徑兩種寫法都認得。
 
 ---
 
@@ -209,7 +297,7 @@ my-song/
 
 不想打指令的話，用網頁介面操作：選專案、加伴奏、調畫面、改歌詞、預覽、輸出，全部用點的。
 
-**啟動**：在 Finder 雙擊 **`啟動介面.command`**（第一次如果被擋，按右鍵 →「打開」）。瀏覽器會自動打開 `http://127.0.0.1:5178/`。也可以在終端機執行：
+**啟動**：macOS 在 Finder 雙擊 **`啟動介面.command`**（第一次如果被擋，按右鍵 →「打開」）；Windows 在檔案總管雙擊 **`啟動介面.cmd`**。瀏覽器會自動打開 `http://127.0.0.1:5178/`。也可以在終端機（PowerShell）執行：
 
 ```bash
 npm run ui
@@ -217,7 +305,7 @@ npm run ui
 
 **使用流程**
 
-1. **專案**：自動列出下載、桌面、文件、音樂資料夾裡的 `.ustx`，點一下就開啟；不在清單裡就按「選擇檔案…」。
+1. **專案**：自動列出下載、桌面、文件、音樂資料夾裡的 `.ustx`，點一下就開啟；不在清單裡就按「選擇檔案…」，或把 `.ustx` 的完整路徑貼到搜尋框後按 Enter。
 2. **聲音**：顯示找到的人聲 WAV。專案資料夾裡的伴奏會自動加入並**自動對齊**，旁邊顯示偏移秒數，可以直接改數字微調。也可以勾選和聲專案。**音量**區列出要混進去的每一軌（主唱／和音／伴奏），各有一條拉桿（0–150%，0 = 靜音）；和音預設 65%（比主唱少 35%），改過的軌旁邊有 ↺ 可以改回預設。**人聲殘響**用拉桿調整（0–100%），按「▶ 試聽」會只混音、不出畫面，重複播放右邊「預覽起點」那一段；播放中拉動殘響或音量拉桿，大約半秒後就換成新的混音，播放位置不變。第一次試聽要先把每個人聲算一次殘響（幾秒鐘，暫存在系統暫存資料夾），之後換比例都很快。
 3. **畫面**：比例、配色、歌名、捲簾縮放、唱法曲線、背景圖和封面。
 4. **歌詞**：按「編輯歌詞與分行」，左邊改字（假名換漢字、調整斷行），右邊即時顯示每一行實際對到的音符；音符數對不上時會告訴你多了或少了幾個。
@@ -553,10 +641,19 @@ node bin/svs-video.mjs song.ustx --lyrics out/song/lyrics.txt --render
 用 `--lyrics-track 1` 指定軌道，從 0 起算。
 
 **中文字型怪怪的**
-中文用 macOS 內建的蘋方字體，日文用 Noto Sans JP。中日混合的專案會依假名和漢字的比例自動選擇。
+中文在 macOS 用內建的蘋方，Windows 用微軟正黑體，日文用 Noto Sans JP。中日混合的專案會依假名和漢字的比例自動選擇。
 
 **`找不到 hyperframes。請先執行 ./install.sh`、`command not found: node` 等環境問題**
 執行 `./install.sh --check` 看缺什麼，再執行 `./install.sh` 補裝。剛裝完 Homebrew 的話，請關掉終端機重開一個。
+
+**Windows：`'node' 不是內部或外部命令`、找不到 `ffmpeg` 或 `hyperframes`**
+剛用 winget 裝好時，已經開著的視窗還讀不到新的 PATH。關掉 PowerShell／命令提示字元再開一個；或直接雙擊 `install.cmd` 重跑，它會檢查並補裝。
+
+**Windows：雙擊 `.cmd` 一閃就關掉，或被 SmartScreen 擋下**
+在「Windows 已保護您的電腦」視窗按「其他資訊」→「仍要執行」。如果還是一閃就關，在 svs-video 資料夾的網址列輸入 `cmd` 按 Enter，再輸入 `install.cmd`，就能看到錯誤訊息。
+
+**Windows：網頁介面按「選擇檔案…」沒反應**
+選檔視窗可能開在瀏覽器後面，看一下工作列。也可以在檔案總管對 `.ustx` 按 Shift + 右鍵 →「複製路徑」，貼到網頁介面「專案」的搜尋框後按 Enter，就會直接開啟。
 
 **輸出失敗或卡住**
 先跑 `./install.sh --check` 和 `hyperframes doctor` 檢查環境；Chrome 有問題就執行 `hyperframes browser ensure --force` 重新下載。渲染需要網路。
@@ -585,9 +682,12 @@ svs-video/
 │   └── themes.mjs      配色主題
 ├── examples/demo/      原創示範曲（demo.ustx），沒有人聲 WAV 也能輸出
 ├── assets/             README 用的 logo 與示範 GIF
-├── install.sh          一鍵安裝（可重複執行；--check 只檢查）
+├── install.sh          一鍵安裝（macOS / Linux，可重複執行；--check 只檢查）
 ├── install.command     在 Finder 雙擊執行 install.sh
 ├── 啟動介面.command    在 Finder 雙擊打開網頁介面
+├── install.ps1         一鍵安裝（Windows，winget + npm；-Check 只檢查）
+├── install.cmd         在檔案總管雙擊執行 install.ps1
+├── 啟動介面.cmd        在檔案總管雙擊打開網頁介面（Windows）
 ├── .tools/             （選用）裝在專案內的 HyperFrames
 ├── out/                輸出（每首歌一個資料夾）
 └── package.json

@@ -52,6 +52,8 @@ function lyricInfo(u, track) {
 
 async function scanUstx() {
   const roots = ["Downloads", "Desktop", "Documents", "Music", "OpenUtau"].map((d) => path.join(HOME, d));
+  // Windows often keeps Desktop and Documents inside OneDrive.
+  if (process.platform === "win32") for (const d of ["Desktop", "Documents"]) roots.push(path.join(HOME, "OneDrive", d));
   const found = [];
   const deadline = Date.now() + 2500;
   async function walk(dir, depth) {
@@ -94,18 +96,62 @@ function siblings(dir, re, exclude = () => false, { parent = true } = {}) {
   return out;
 }
 
-/** Native macOS file picker (runs on this Mac, so it can return the real path). */
+const PICK_PROMPT = { ustx: "選擇 OpenUtau 專案 (.ustx)", audio: "選擇音訊檔（伴奏等）", image: "選擇圖片" };
+const PICK_EXT = {
+  ustx: ["ustx"],
+  audio: ["wav", "mp3", "flac", "m4a", "aac", "ogg", "opus", "aif", "aiff"],
+  image: ["png", "jpg", "jpeg", "webp", "gif", "bmp"],
+};
+
+/** Native file picker on this computer (the server runs locally, so it can return the real path). */
 function pickFile(kind) {
-  const types = { ustx: '{"ustx"}', audio: '{"public.audio"}', image: '{"public.image"}' }[kind] || "{}";
-  const prompt = { ustx: "選擇 OpenUtau 專案 (.ustx)", audio: "選擇音訊檔（伴奏等）", image: "選擇圖片" }[kind] || "選擇檔案";
-  const script = `POSIX path of (choose file with prompt ${JSON.stringify(prompt)} of type ${types})`;
+  const prompt = PICK_PROMPT[kind] || "選擇檔案";
   return new Promise((resolve) => {
-    if (process.platform !== "darwin") return resolve({ path: null, error: "只有 macOS 支援原生選檔視窗，請直接貼上路徑。" });
-    execFile("osascript", ["-e", 'tell application "System Events" to activate', "-e", script], (err, stdout) => {
-      if (err) return resolve({ path: null, cancelled: /-128/.test(String(err.message)) });
-      resolve({ path: stdout.trim() });
-    });
+    if (process.platform === "darwin") {
+      const types = { ustx: '{"ustx"}', audio: '{"public.audio"}', image: '{"public.image"}' }[kind] || "{}";
+      const script = `POSIX path of (choose file with prompt ${JSON.stringify(prompt)} of type ${types})`;
+      execFile("osascript", ["-e", 'tell application "System Events" to activate', "-e", script], (err, stdout) => {
+        if (err) return resolve({ path: null, cancelled: /-128/.test(String(err.message)) });
+        resolve({ path: stdout.trim() });
+      });
+    } else if (process.platform === "win32") {
+      // Windows Forms dialog via PowerShell, owned by a topmost window so it opens in front of the browser.
+      // Title and filter go in through environment variables, so nothing user-facing is spliced into the script.
+      const exts = PICK_EXT[kind];
+      const filter = exts ? `${prompt}|${exts.map((e) => "*." + e).join(";")}|所有檔案|*.*` : "所有檔案|*.*";
+      const ps = [
+        "[Console]::OutputEncoding = [Text.Encoding]::UTF8",
+        "Add-Type -AssemblyName System.Windows.Forms",
+        "$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }",
+        "$d = New-Object System.Windows.Forms.OpenFileDialog",
+        "$d.Title = $env:SVS_PICK_TITLE",
+        "$d.Filter = $env:SVS_PICK_FILTER",
+        "if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($d.FileName) } else { exit 3 }",
+      ].join("; ");
+      execFile(
+        "powershell.exe",
+        ["-NoProfile", "-NonInteractive", "-STA", "-ExecutionPolicy", "Bypass", "-Command", ps],
+        { env: { ...process.env, SVS_PICK_TITLE: prompt, SVS_PICK_FILTER: filter }, windowsHide: true, encoding: "utf8" },
+        (err, stdout) => {
+          if (err) return resolve({ path: null, cancelled: err.code === 3, error: err.code === 3 ? undefined : "無法打開選檔視窗。專案可以把 .ustx 的完整路徑貼到搜尋框後按 Enter。" });
+          resolve({ path: stdout.trim() });
+        },
+      );
+    } else {
+      // Linux: zenity if it is installed.
+      execFile("zenity", ["--file-selection", `--title=${prompt}`], { encoding: "utf8" }, (err, stdout) => {
+        if (err) return resolve({ path: null, cancelled: err.code === 1, error: err.code === 1 ? undefined : "找不到選檔視窗（可安裝 zenity）。專案可以把 .ustx 的完整路徑貼到搜尋框後按 Enter。" });
+        resolve({ path: stdout.trim() });
+      });
+    }
   });
+}
+
+/** Show a file in Finder / Explorer / the file manager. */
+function revealFile(p) {
+  if (process.platform === "darwin") execFile("open", ["-R", p], () => {});
+  else if (process.platform === "win32") execFile("explorer.exe", [`/select,"${p}"`], { windowsVerbatimArguments: true }, () => {});
+  else execFile("xdg-open", [path.dirname(p)], () => {});
 }
 
 /* ---------------- API handlers ---------------- */
@@ -554,7 +600,7 @@ export function startServer({ port = 5178, host = "127.0.0.1" } = {}) {
             return sendJson(res, 200, { ok: true });
           case "/api/reveal":
             if (!inOut(body.path)) return sendJson(res, 403, { error: "outside output folder" });
-            execFile("open", ["-R", body.path]);
+            revealFile(body.path);
             return sendJson(res, 200, { ok: true });
         }
         return sendJson(res, 404, { error: "not found" });

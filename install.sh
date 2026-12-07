@@ -13,7 +13,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 
-NODE_MIN=20
+NODE_MIN=22
 HF_MIN_MAJOR=0
 HF_MIN_MINOR=8
 LOCAL_HF_PREFIX="$DIR/.tools"

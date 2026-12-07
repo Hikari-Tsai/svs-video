@@ -92,8 +92,11 @@ export function loadUstx(file) {
 
   const dir = path.dirname(abs);
   const waveParts = (d.wave_parts || []).map((w) => {
-    const rel = w.relative_path || w.file_path || "";
-    const candidates = [path.resolve(dir, rel), w.file_path && path.resolve(w.file_path)].filter(Boolean);
+    // A project saved on Windows stores backslash paths; make them usable on macOS / Linux too.
+    const fix = (p) => (path.sep === "/" ? String(p).replace(/\\/g, "/") : String(p));
+    const rel = fix(w.relative_path || w.file_path || "");
+    const abs = w.file_path ? fix(w.file_path) : "";
+    const candidates = [path.resolve(dir, rel), abs && path.resolve(abs), rel && path.join(dir, path.basename(rel))].filter(Boolean);
     const found = candidates.find((p) => fs.existsSync(p));
     return {
       track: w.track_no || 0,

@@ -1,7 +1,7 @@
 // svs-video web UI. Talks to ui/server.mjs on this machine; settings are kept per project in localStorage.
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const base = (p) => String(p || "").split("/").pop();
+const base = (p) => String(p || "").split(/[\\/]/).pop(); // macOS and Windows paths
 const fmt = (t) => {
   if (t == null || isNaN(t)) return "—";
   const s = Math.max(0, t);
@@ -851,6 +851,12 @@ function renderAll() {
 function bind() {
   bindChara();
   $("projectSearch").addEventListener("input", renderProjects);
+  // A full .ustx path pasted into the search box opens that project on Enter (Windows "Copy as path" adds quotes).
+  $("projectSearch").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const v = e.target.value.trim().replace(/^"(.*)"$/, "$1");
+    if (/\.ustx$/i.test(v) && /[\\/]/.test(v)) openProject(v);
+  });
   $("projectList").addEventListener("click", (e) => {
     const li = e.target.closest("li[data-path]");
     if (li) openProject(li.dataset.path);

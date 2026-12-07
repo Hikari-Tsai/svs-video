@@ -9,7 +9,7 @@
     "svs-video-ui": "bin/svs-video-ui.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@audio/reverb-fdn": "1.2.0",

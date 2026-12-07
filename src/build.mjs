@@ -50,10 +50,13 @@ function mulberry32(a) {
 }
 
 function fontCss(lang) {
-  // Bundled Latin faces resolve by name; Chinese falls back to the system PingFang via local().
+  // Bundled Latin faces resolve by name; Chinese falls back to a system font via local():
+  // PingFang on macOS, Microsoft JhengHei / YaHei on Windows, Noto Sans CJK on Linux.
   return `
-    @font-face { font-family: "SVS Han"; font-weight: 400; src: local("PingFangTC-Regular"), local("PingFang TC"), local("PingFangSC-Regular"); }
-    @font-face { font-family: "SVS Han"; font-weight: 700; src: local("PingFangTC-Semibold"), local("PingFangSC-Semibold"), local("PingFang TC"); }
+    @font-face { font-family: "SVS Han"; font-weight: 400; src: local("PingFangTC-Regular"), local("PingFang TC"), local("PingFangSC-Regular"),
+      local("Microsoft JhengHei"), local("Microsoft JhengHei UI"), local("Microsoft YaHei"), local("Noto Sans CJK TC"), local("Noto Sans CJK JP"); }
+    @font-face { font-family: "SVS Han"; font-weight: 700; src: local("PingFangTC-Semibold"), local("PingFangSC-Semibold"), local("PingFang TC"),
+      local("Microsoft JhengHei Bold"), local("Microsoft JhengHei UI Bold"), local("Microsoft YaHei Bold"), local("Noto Sans CJK TC Bold"), local("Noto Sans CJK JP Bold"); }
     :root { --f-lyric: ${lang === "zh" ? '"SVS Han", "Noto Sans JP"' : lang === "latin" ? '"Outfit", "Noto Sans JP", "SVS Han"' : '"Noto Sans JP", "SVS Han"'}, sans-serif;
             --f-title: "Outfit", ${lang === "zh" ? '"SVS Han", "Noto Sans JP"' : '"Noto Sans JP", "SVS Han"'}, sans-serif; }`;
 }
