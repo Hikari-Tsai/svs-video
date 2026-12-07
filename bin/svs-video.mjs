@@ -73,6 +73,7 @@ const HELP = `svs-video — OpenUtau 專案 (.ustx) → 歌詞 / 鋼琴捲簾影
   --f0 <mode>         唱法曲線 (F0)：auto（預設，有單獨人聲 WAV 就從音訊分析，否則用 ustx 音高線）
                       | audio | ustx | off
   --f0-wav <file>     指定用來分析 F0 的人聲 WAV（只有人聲，不含伴奏）
+  --cursor-arrive <%> 游標在音符間滑向下一個音時，滑行時間過了幾 % 就抵達（10–100，預設 70；100 = 音符開始時才到）
   --zoom <x>          整體縮放捲簾（音符高度與水平速度一起），預設 1；1.2 = 放大 20%
   --note-height <px>  只調音符高度（預設 橫式 36 / 直式 46），會覆蓋 --zoom 的垂直部分
 
@@ -118,6 +119,7 @@ const { values: o, positionals } = parseArgs({
     credit: { type: "string" },
     "note-height": { type: "string" },
     zoom: { type: "string" },
+    "cursor-arrive": { type: "string" },
     f0: { type: "string", default: "auto" },
     "f0-wav": { type: "string" },
     lyrics: { type: "string" },
@@ -435,6 +437,7 @@ for (const aspect of aspects) {
     f0,
     f0h,
     noLyrics,
+    cursorArrive: o["cursor-arrive"] != null ? Math.min(100, Math.max(10, parseFloat(o["cursor-arrive"]) || 70)) / 100 : 0.7,
     zoom: o.zoom ? Math.min(4, Math.max(0.3, parseFloat(o.zoom))) : 1,
     noteHeight: o["note-height"] ? Math.max(6, parseFloat(o["note-height"])) : 0,
     hasBg,

@@ -500,10 +500,12 @@ ${harm.map((h, i) => `        <div class="roll-doth" id="roll-dot-h${i}"></div>`
   // Cursor path follows the lyric track's pitch.
   const main = rollNotes.filter((n) => n.key === mainTrackKey);
   // Cursor heights, sampled every CSTEP: the sung pitch (F0) where there is one, else the note's pitch.
-  // In the gaps between notes the cursor glides in a straight line to the next note's pitch, arriving as
-  // the note starts (over at most GLIDE seconds, holding before that), instead of jumping when it begins.
+  // In the gaps between notes the cursor glides in a straight line to the next note's pitch (over at most
+  // GLIDE seconds, holding before that), instead of jumping when the note begins. It arrives once ARRIVE of
+  // that glide window has passed (default 70%) and waits on the new pitch for the rest.
   const CSTEP = 0.02;
   const GLIDE = 2;
+  const ARRIVE = Math.min(1, Math.max(0.1, ctx.cursorArrive > 0 ? ctx.cursorArrive : 0.7));
   const cursorYs = (curve, notes, half) => {
     const sorted = notes.slice().sort((a, b) => a.t0 - b.t0);
     const n = Math.floor(D / CSTEP) + 2;
@@ -535,7 +537,8 @@ ${harm.map((h, i) => `        <div class="roll-doth" id="roll-dot-h${i}"></div>`
       }
       const b = v[j];
       const g0 = Math.max(k - 1, j - Math.round(GLIDE / CSTEP)); // glide from frame g0 (value a) to frame j (value b)
-      for (let q = k; q < j; q++) v[q] = q <= g0 ? a : a + ((b - a) * (q - g0)) / (j - g0);
+      const g1 = g0 + Math.max(1, (j - g0) * ARRIVE); // arrival frame
+      for (let q = k; q < j; q++) v[q] = q <= g0 ? a : q >= g1 ? b : a + ((b - a) * (q - g0)) / (g1 - g0);
       k = j;
     }
     return v.map((x) => Math.round((yC(x) - half) * 10) / 10);

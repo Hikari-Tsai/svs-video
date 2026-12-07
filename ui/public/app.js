@@ -128,7 +128,7 @@ async function listenNow(keepPosition) {
 
 const DEFAULTS = {
   extras: [], backings: [], theme: "night", aspect: "both", title: "", subtitle: "", credit: "", zoom: 1, reverb: 20, volumes: {}, f0: "auto",
-  lyricsTrack: "", lyricsText: null, bg: "", cover: "", quality: "standard", previewStart: null, previewLength: 15, previewAspect: "landscape", start: "", end: "", chara: null, noLyrics: false,
+  lyricsTrack: "", lyricsText: null, bg: "", cover: "", quality: "standard", previewStart: null, previewLength: 15, previewAspect: "landscape", start: "", end: "", chara: null, noLyrics: false, cursorArrive: 70,
 };
 
 const state = { meta: null, projects: [], info: null, s: null, jobs: new Map(), openLogs: new Set(), alignBusy: new Set() };
@@ -359,6 +359,8 @@ function renderLook() {
   $("credit").value = s.credit;
   $("zoom").value = s.zoom;
   $("zoomOut").textContent = `${Math.round(s.zoom * 100)}%`;
+  $("cursorArrive").value = s.cursorArrive ?? 70;
+  $("cursorArriveOut").textContent = `${s.cursorArrive ?? 70}%`;
   $("f0").value = s.f0;
   $("reverb").value = s.reverb;
   $("reverbOut").textContent = s.reverb ? `${s.reverb}%` : "關閉";
@@ -975,6 +977,11 @@ function bind() {
   $("zoom").addEventListener("input", (e) => {
     state.s.zoom = +e.target.value;
     $("zoomOut").textContent = `${Math.round(state.s.zoom * 100)}%`;
+    save();
+  });
+  $("cursorArrive").addEventListener("input", (e) => {
+    state.s.cursorArrive = +e.target.value;
+    $("cursorArriveOut").textContent = `${state.s.cursorArrive}%`;
     save();
   });
   $("f0").addEventListener("change", (e) => {

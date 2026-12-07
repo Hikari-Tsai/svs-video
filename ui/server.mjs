@@ -278,6 +278,7 @@ function buildArgs(s, kind, id) {
   if (s.theme) a.push("--theme", s.theme);
   for (const k of ["title", "subtitle", "credit", "bg", "cover"]) if (s[k]) a.push(`--${k}`, String(s[k]));
   if (s.zoom && +s.zoom !== 1) a.push("--zoom", String(s.zoom));
+  if (s.cursorArrive != null && isFinite(+s.cursorArrive) && +s.cursorArrive !== 70) a.push("--cursor-arrive", String(Math.round(+s.cursorArrive)));
   if (s.chara?.path && fs.existsSync(s.chara.path)) {
     a.push("--chara", s.chara.path, "--chara-layer", s.chara.layer === "front" ? "front" : "behind");
     for (const asp of ["landscape", "portrait"]) {
