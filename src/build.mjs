@@ -669,8 +669,18 @@ function lyricsScene(ctx) {
       const NEXT_Y = ${lyr.next - lyr.cur}, NEXT_S = ${lyr.nextScale};
       lines.forEach(([appear, promote, exit, toks], i) => {
         const el = document.getElementById("ly-in-" + i);
-        tl.fromTo(el, { y: NEXT_Y + 24, scale: NEXT_S, opacity: 0 }, { y: NEXT_Y, opacity: 0.55, duration: 0.35, ease: "power2.out" }, appear);
-        tl.fromTo(el, { y: NEXT_Y, scale: NEXT_S, opacity: 0.55 }, { y: 0, scale: 1, opacity: 1, duration: 0.32, ease: "power3.out", immediateRender: false }, promote);
+        // The three moves of a line must never overlap in time: two tweens animating the same properties at
+        // once leave the line in whichever state rendered last, which differs between sequential playback and
+        // a direct seek (the renderer's parallel workers do both), so the line would flicker between frames.
+        if (promote <= 0.001) {
+          // Already the current line when the clip starts (a preview cut mid-song): no fly-in.
+          tl.set(el, { y: 0, scale: 1, opacity: 1 }, 0);
+        } else {
+          const dA = Math.min(0.35, promote - appear);
+          if (dA >= 0.04) tl.fromTo(el, { y: NEXT_Y + 24, scale: NEXT_S, opacity: 0 }, { y: NEXT_Y, opacity: 0.55, duration: dA, ease: "power2.out" }, appear);
+          else tl.set(el, { y: NEXT_Y, scale: NEXT_S, opacity: 0.55 }, appear);
+          tl.fromTo(el, { y: NEXT_Y, scale: NEXT_S, opacity: 0.55 }, { y: 0, scale: 1, opacity: 1, duration: Math.min(0.32, Math.max(0.04, exit - promote)), ease: "power3.out", immediateRender: false }, promote);
+        }
         tl.fromTo(el, { y: 0, scale: 1, opacity: 1 }, { y: -110, scale: 0.9, opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, exit);
         el.querySelectorAll(".w").forEach((w, k) => {
           const [t0, t1] = toks[k];

@@ -765,10 +765,17 @@ function renderNote() {
   $("renderNote").textContent = `${n === 2 ? "橫式＋直式" : s.aspect === "portrait" ? "直式" : "橫式"}，${fmt(len)} 長，預估約 ${min} 分鐘。輸出到 svs-video/out/。`;
 }
 
+// Jobs started from this tab: only these previews autoplay here (other open tabs get the same events).
+const myJobs = new Set();
+// One player at a time across tabs: when this tab starts playing, the others pause.
+const playerBus = "BroadcastChannel" in window ? new BroadcastChannel("svs-player") : null;
+const tabId = Math.random().toString(36).slice(2);
+
 async function startJob(kind) {
   try {
     const settings = { ...state.s, backings: state.s.backings.map((b) => ({ path: b.path, offset: b.offset })), volumes: activeVolumes() };
-    await api("/api/jobs", { kind, settings });
+    const job = await api("/api/jobs", { kind, settings });
+    if (job?.id) myJobs.add(job.id);
     toast(kind === "preview" ? "開始輸出預覽…" : "已加入輸出佇列");
   } catch (e) {
     toast(e.message, true);
@@ -820,7 +827,7 @@ function onJob(j) {
   state.jobs.set(j.id, j);
   renderJobs();
   if (prev && prev.status !== "done" && j.status === "done") {
-    if (j.kind === "preview" && j.outputs[0]) play(j.outputs[0].mp4, j.outputs[0].aspect, j.finished);
+    if (j.kind === "preview" && j.outputs[0] && myJobs.has(j.id)) play(j.outputs[0].mp4, j.outputs[0].aspect, j.finished);
     else toast("影片輸出完成！");
   }
   if (prev && prev.status !== "failed" && j.status === "failed") toast("輸出失敗：" + (j.error || ""), true);
@@ -929,7 +936,16 @@ function bind() {
   });
   $("listenAudio").loop = true; // keep looping the segment so the slider can be tuned by ear
   // Never play the audio-only listen and the preview video at the same time (two offset soundtracks).
-  $("player").addEventListener("play", () => listening.on && stopListening());
+  $("player").addEventListener("play", () => {
+    if (listening.on) stopListening();
+    playerBus?.postMessage({ from: tabId });
+  });
+  $("listenAudio").addEventListener("play", () => playerBus?.postMessage({ from: tabId }));
+  playerBus?.addEventListener("message", (e) => {
+    if (e.data?.from === tabId) return;
+    $("player").pause();
+    if (listening.on) stopListening();
+  });
 
   $("aspectSeg").addEventListener("click", (e) => {
     const v = e.target.dataset.v;
